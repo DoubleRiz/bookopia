@@ -2,6 +2,7 @@ import { createBrowserRouter, Outlet } from "react-router";
 import { LienEvitement } from "./composants/LienEvitement";
 import { Accueil, chargerAccueil } from "./ecrans/Accueil";
 import { AdresseInconnue } from "./ecrans/AdresseInconnue";
+import { actionCompte, chargerCompte, Compte } from "./ecrans/Compte";
 import {
   actionRenvoiConfirmation,
   ADRESSE_RENVOI_CONFIRMATION,
@@ -143,6 +144,14 @@ export const routeur = createBrowserRouter([
                     Component: NouveauLivre,
                   },
                 ],
+              },
+              // Hors des spécifications E0 à E10 : informations du Créateur et suppression du compte.
+              {
+                path: "/compte",
+                handle: { titre: "Mon compte" } satisfies AvecTitre,
+                loader: chargerCompte,
+                action: actionCompte,
+                Component: Compte,
               },
               {
                 // E7, réduit à la réserve. Son id sert à E5, qui lit le livre sans le recharger.

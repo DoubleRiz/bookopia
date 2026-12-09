@@ -32,7 +32,6 @@ import {
 } from "../session";
 import styles from "./MesLivres.module.css";
 import { NouveauLivreEnChargement } from "./NouveauLivre";
-import { ModaleSupprimerCompte } from "./SupprimerCompte";
 
 export async function chargerMesLivres({ request }: LoaderFunctionArgs) {
   const projets = await sousSession(request, listerProjets);
@@ -245,7 +244,6 @@ export function MesLivres() {
   const navigate = useNavigate();
   const navigation = useNavigation();
   const [demande, setDemande] = useState<Demande | null>(null);
-  const [suppressionCompte, setSuppressionCompte] = useState(false);
   // Stable : la modale s'en sert dans un effet.
   const fermer = useCallback(() => setDemande(null), []);
 
@@ -294,24 +292,6 @@ export function MesLivres() {
       )}
       {demande?.action === "supprimer" && (
         <ModaleSupprimer projet={demande.projet} onFermer={fermer} />
-      )}
-      <section className={styles.compteZone} aria-labelledby="titre-compte">
-        <h2 id="titre-compte" className={styles.compteTitre}>
-          Mon compte
-        </h2>
-        <p className={styles.compteTexte}>
-          Supprimer votre compte efface aussi tous vos livres et leurs fichiers.
-        </p>
-        <Bouton
-          variante="secondaire"
-          taille="petit"
-          onClick={() => setSuppressionCompte(true)}
-        >
-          Supprimer mon compte
-        </Bouton>
-      </section>
-      {suppressionCompte && (
-        <ModaleSupprimerCompte onFermer={() => setSuppressionCompte(false)} />
       )}
       {nouveauEnChargement ? <NouveauLivreEnChargement /> : <Outlet />}
     </>
