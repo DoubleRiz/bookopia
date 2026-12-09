@@ -1,4 +1,5 @@
 import type { Tables } from "@bookopia/shared";
+import type { ReactNode } from "react";
 import styles from "./CatalogueModeles.module.css";
 
 type ModeleAffiche = Pick<
@@ -6,7 +7,7 @@ type ModeleAffiche = Pick<
   "id" | "nom" | "nombre_doubles_pages_depart"
 >;
 
-// Tant que les visuels d'aperçu n'existent pas, chaque modèle prend une teinte pastel, à tour de rôle.
+// Sans dessin d'aperçu, chaque modèle prend une teinte pastel, à tour de rôle.
 const TEINTES = [
   "var(--couleur-ciel)",
   "var(--couleur-rose)",
@@ -14,47 +15,68 @@ const TEINTES = [
   "var(--couleur-beurre)",
 ];
 
+// « 10 doubles pages », « 1 double page » : sur la vitrine comme à la création.
+export function nombreDeDoublesPages(nombre: number): string {
+  return nombre > 1 ? `${nombre} doubles pages` : `${nombre} double page`;
+}
+
 // Choix d'un modèle, sans rien savoir de la création : le même catalogue servira sur la vitrine (E0).
+// `apercus` : le dessin de chaque modèle, par identifiant, à la place de sa teinte.
 export function CatalogueModeles({
   modeles,
   name,
   selection,
   onChoisir,
+  apercus,
 }: {
   modeles: ModeleAffiche[];
   name: string;
   selection: string;
   onChoisir: (id: string) => void;
+  apercus?: Map<string, ReactNode>;
 }) {
   return (
     <fieldset className={styles.catalogue}>
       <legend className={styles.legende}>Modèle</legend>
       <ul className={styles.grille}>
-        {modeles.map((modele, rang) => (
-          <li key={modele.id}>
-            <label className={styles.tuile}>
-              <input
-                type="radio"
-                name={name}
-                value={modele.id}
-                checked={modele.id === selection}
-                onChange={() => onChoisir(modele.id)}
-                className={styles.choix}
-              />
-              <span
-                className={styles.apercu}
-                style={{ background: TEINTES[rang % TEINTES.length] }}
-                aria-hidden="true"
-              >
-                <span className={styles.coche}>✓</span>
-              </span>
-              <span className={styles.nom}>{modele.nom}</span>
-              <span className={styles.pages}>
-                {modele.nombre_doubles_pages_depart} doubles pages
-              </span>
-            </label>
-          </li>
-        ))}
+        {modeles.map((modele, rang) => {
+          const apercu = apercus?.get(modele.id);
+          return (
+            <li key={modele.id}>
+              <label className={styles.tuile}>
+                <input
+                  type="radio"
+                  name={name}
+                  value={modele.id}
+                  checked={modele.id === selection}
+                  onChange={() => onChoisir(modele.id)}
+                  className={styles.choix}
+                />
+                <span
+                  className={[styles.apercu, apercu && styles.dessin]
+                    .filter(Boolean)
+                    .join(" ")}
+                  style={
+                    apercu
+                      ? undefined
+                      : { background: TEINTES[rang % TEINTES.length] }
+                  }
+                  aria-hidden="true"
+                >
+                  {apercu}
+                  <span className={styles.coche}>✓</span>
+                </span>
+                <span className={styles.nom}>{modele.nom}</span>
+                <span className={styles.pages}>
+                  {modele.nombre_doubles_pages_depart}{" "}
+                  {modele.nombre_doubles_pages_depart > 1
+                    ? "doubles pages"
+                    : "double page"}
+                </span>
+              </label>
+            </li>
+          );
+        })}
       </ul>
     </fieldset>
   );

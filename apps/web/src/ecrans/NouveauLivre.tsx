@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   type ActionFunctionArgs,
   Form,
@@ -14,11 +14,16 @@ import { choisirGabaritsInterieurs, creerProjetSchema } from "@bookopia/shared";
 import { listerGabaritsInterieurs, listerModeles } from "../api/catalogue";
 import { ErreurBase } from "../api/client";
 import { creerProjet } from "../api/projets";
+import { ApercuModele } from "../composants/ApercuModele";
+import { doublesPagesDApercu, photosParId } from "../composants/apercuModele";
 import { Bouton } from "../composants/Bouton";
 import { CatalogueModeles } from "../composants/CatalogueModeles";
 import { Champ } from "../composants/Champ";
+import { DoublePage } from "../composants/DoublePage";
 import { Modale } from "../composants/Modale";
+import { PHOTOS_EXEMPLE } from "../composants/photosExemple";
 import { Squelette } from "../composants/Squelette";
+import { mesures, policesDuTheme, preparerPolices } from "../polices";
 import {
   erreurDeFormulaire,
   type ResultatFormulaire,
@@ -30,8 +35,17 @@ import styles from "./NouveauLivre.module.css";
 const TITRE_PAR_DEFAUT = "Livre sans titre";
 const SOUS_TITRE = "Le modèle est copié dans le livre, pas lié à lui.";
 
+const PHOTOS_APERCU = photosParId(PHOTOS_EXEMPLE);
+
+// Les gabarits intérieurs servent à l'aperçu : le livre de chaque modèle, tel que creer_projet le recevra.
 export async function chargerNouveauLivre({ request }: LoaderFunctionArgs) {
-  return sousSession(request, listerModeles);
+  return sousSession(request, async () => {
+    const [modeles, gabarits] = await Promise.all([
+      listerModeles(),
+      listerGabaritsInterieurs(),
+    ]);
+    return { modeles, gabarits };
+  });
 }
 
 // Le catalogue est relu ici plutôt que pris dans le formulaire : un modèle retiré entre-temps
@@ -87,7 +101,7 @@ export async function actionNouveauLivre({
 
 // S1, surcouche adressée sur E4 : elle survit à un rechargement.
 export function NouveauLivre() {
-  const modeles = useLoaderData<typeof chargerNouveauLivre>();
+  const { modeles, gabarits } = useLoaderData<typeof chargerNouveauLivre>();
   const resultat = useActionData<typeof actionNouveauLivre>();
   const navigation = useNavigation();
   const navigate = useNavigate();
@@ -97,6 +111,54 @@ export function NouveauLivre() {
     modeles.find((candidat) => candidat.id === parametres.get("modele"))?.id ??
       modeles[0]?.id ??
       "",
+  );
+
+  // Le livre d'exemple de chaque modèle, calculé une fois par catalogue.
+  const livres = useMemo(
+    () =>
+      new Map(
+        modeles.map((candidat) => [
+          candidat.id,
+          doublesPagesDApercu(candidat, gabarits, PHOTOS_EXEMPLE),
+        ]),
+      ),
+    [modeles, gabarits],
+  );
+  // Les textes d'exemple attendent leurs polices ; d'ici là, leurs cadres sont dessinés vides.
+  const [policesPretes, setPolicesPretes] = useState(false);
+  useEffect(() => {
+    let actif = true;
+    preparerPolices(
+      modeles.flatMap((candidat) => policesDuTheme(candidat.theme.typographie)),
+    )
+      .then(() => actif && setPolicesPretes(true))
+      // Sans polices, l'aperçu reste lisible : photos et cadres, sans les textes.
+      .catch(() => undefined);
+    return () => {
+      actif = false;
+    };
+  }, [modeles]);
+  const mesuresPretes = policesPretes ? mesures : null;
+  // Sur chaque tuile, la première intérieure : c'est elle qui distingue les familles.
+  const apercus = useMemo(
+    () =>
+      new Map(
+        modeles.map((candidat) => {
+          const livre = livres.get(candidat.id) ?? [];
+          const vitrine = livre[1] ?? livre[0];
+          return [
+            candidat.id,
+            vitrine && (
+              <DoublePage
+                doublePage={vitrine}
+                habillage={{ theme: candidat.theme, mesures: mesuresPretes }}
+                photos={PHOTOS_APERCU}
+              />
+            ),
+          ];
+        }),
+      ),
+    [modeles, livres, mesuresPretes],
   );
 
   const enCours =
@@ -136,7 +198,17 @@ export function NouveauLivre() {
             name="modele"
             selection={selection}
             onChoisir={setSelection}
+            apercus={apercus}
           />
+          {modele && (
+            <ApercuModele
+              key={modele.id}
+              nom={modele.nom}
+              doublesPages={livres.get(modele.id) ?? []}
+              habillage={{ theme: modele.theme, mesures: mesuresPretes }}
+              photos={PHOTOS_APERCU}
+            />
+          )}
           <Champ
             libelle="Titre du livre"
             name="titre"
