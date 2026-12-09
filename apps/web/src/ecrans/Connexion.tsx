@@ -6,7 +6,7 @@ import {
   useNavigation,
 } from "react-router";
 import { connexionSchema } from "@bookopia/shared";
-import { connecter } from "../api/authentification";
+import { connecter, ErreurAuthentification } from "../api/authentification";
 import { Bouton } from "../composants/Bouton";
 import { Champ } from "../composants/Champ";
 import {
@@ -16,6 +16,7 @@ import {
   type ResultatFormulaire,
   texteDuChamp,
 } from "../session";
+import { RenvoiConfirmation } from "./Confirmation";
 import { EcranVisiteur } from "./EcranVisiteur";
 import styles from "./Formulaire.module.css";
 
@@ -33,7 +34,15 @@ export async function actionConnexion({
   try {
     await connecter(entree.data);
   } catch (erreur) {
-    return erreurDeFormulaire(erreur);
+    const resultat = erreurDeFormulaire(erreur);
+    // Compte créé mais adresse jamais confirmée : l'écran propose de renvoyer l'e-mail.
+    if (
+      erreur instanceof ErreurAuthentification &&
+      erreur.code === "email_not_confirmed"
+    ) {
+      return { ...resultat, emailAConfirmer: entree.data.email };
+    }
+    return resultat;
   }
   return redirect(adresseDeRetour(request));
 }
@@ -79,6 +88,9 @@ export function Connexion() {
           Se connecter
         </Bouton>
       </Form>
+      {resultat?.emailAConfirmer && (
+        <RenvoiConfirmation email={resultat.emailAConfirmer} />
+      )}
     </EcranVisiteur>
   );
 }
