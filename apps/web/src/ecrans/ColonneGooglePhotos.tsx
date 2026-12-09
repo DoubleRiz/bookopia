@@ -91,9 +91,14 @@ export function ColonneGooglePhotos({
     setEtat({ nom: "repos" });
   };
 
-  // Dans le geste d'un clic : ouvre la fenêtre, ou la ramène au premier plan.
+  // Dans le geste d'un clic : ramène la fenêtre au premier plan sans recharger le sélecteur
+  // (la sélection en cours serait perdue), ou la rouvre si elle a été fermée.
   const ouvrir = (pickerUri: string) => {
-    fenetre.current = afficherSelecteur(pickerUri, fenetre.current);
+    if (fenetre.current && !fenetre.current.closed) {
+      fenetre.current.focus();
+      return;
+    }
+    fenetre.current = afficherSelecteur(pickerUri);
     setEtat({ nom: "attente", pickerUri, ouverte: fenetre.current !== null });
   };
 
