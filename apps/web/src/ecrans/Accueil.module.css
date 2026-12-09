@@ -16,6 +16,12 @@
   flex: 1;
 }
 
+/* Sans session : se connecter et créer un compte, côte à côte. */
+.portesVisiteur {
+  display: flex;
+  gap: var(--espace-2);
+}
+
 .lienNavigation {
   display: inline-flex;
   align-items: center;
@@ -494,6 +500,22 @@
 
   .entete > a:last-child {
     padding-inline: 14px;
+  }
+
+  /* Les deux portes ne tiennent pas sur la ligne du logo : elles passent dessous, à parts égales,
+     plutôt que de raccourcir leurs libellés ou d'en cacher une. */
+  .entete {
+    flex-wrap: wrap;
+    row-gap: var(--espace-2);
+  }
+
+  .portesVisiteur {
+    flex: 1 1 100%;
+  }
+
+  .portesVisiteur > a {
+    flex: 1;
+    padding-inline: 12px;
   }
 
   .accroche {

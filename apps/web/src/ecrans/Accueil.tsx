@@ -133,23 +133,37 @@ function adresseEssai(modeleId: string, connecte: boolean) {
 }
 
 // E0 : la porte d'entrée. L'espace « Mes livres » n'est accessible qu'une fois connecté.
+// En-tête de E0. Sans session, deux portes côte à côte : se connecter (secondaire) et créer un
+// compte (principal, le geste attendu d'un nouveau visiteur). Les libellés reprennent les titres
+// des écrans E1 et E2, pour que le lien annonce l'écran qu'il ouvre (RGAA 6.1).
+export function EnteteAccueil({ connecte }: { connecte: boolean }) {
+  return (
+    <header className={styles.entete}>
+      <Logo vers="/" />
+      <div className={styles.espaceur} />
+      <Link to="/" className={styles.lienNavigation} aria-current="page">
+        Accueil
+      </Link>
+      {connecte ? (
+        <LienBouton vers="/livres">Mes livres</LienBouton>
+      ) : (
+        <div className={styles.portesVisiteur}>
+          <LienBouton vers="/connexion" variante="secondaire">
+            Se connecter
+          </LienBouton>
+          <LienBouton vers="/inscription">Créer un compte</LienBouton>
+        </div>
+      )}
+    </header>
+  );
+}
+
 export function Accueil() {
   const { connecte, modeles } = useLoaderData<typeof chargerAccueil>();
 
   return (
     <div className={styles.ecran}>
-      <header className={styles.entete}>
-        <Logo vers="/" />
-        <div className={styles.espaceur} />
-        <Link to="/" className={styles.lienNavigation} aria-current="page">
-          Accueil
-        </Link>
-        {connecte ? (
-          <LienBouton vers="/livres">Mes livres</LienBouton>
-        ) : (
-          <LienBouton vers="/connexion">Connexion</LienBouton>
-        )}
-      </header>
+      <EnteteAccueil connecte={connecte} />
 
       <main>
         <section className={styles.accroche}>
