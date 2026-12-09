@@ -11,7 +11,12 @@ import {
   useSearchParams,
 } from "react-router";
 import { choisirGabaritsInterieurs, creerProjetSchema } from "@bookopia/shared";
-import { listerGabaritsInterieurs, listerModeles } from "../api/catalogue";
+import {
+  listerGabaritsAApercevoir,
+  listerGabaritsInterieurs,
+  listerModeles,
+  listerModelesAvecApercu,
+} from "../api/catalogue";
 import { ErreurBase } from "../api/client";
 import { creerProjet } from "../api/projets";
 import { ApercuModele } from "../composants/ApercuModele";
@@ -45,8 +50,8 @@ const PHOTOS_APERCU = photosParId(PHOTOS_EXEMPLE);
 export async function chargerNouveauLivre({ request }: LoaderFunctionArgs) {
   return sousSession(request, async () => {
     const [modeles, gabarits] = await Promise.all([
-      listerModeles(),
-      listerGabaritsInterieurs(),
+      listerModelesAvecApercu(),
+      listerGabaritsAApercevoir(),
     ]);
     return { modeles, gabarits };
   });
@@ -133,20 +138,30 @@ export function NouveauLivre() {
     [modeles, gabarits],
   );
   // Les textes d'exemple attendent leurs polices ; d'ici là, leurs cadres sont dessinés vides.
-  const [policesPretes, setPolicesPretes] = useState(false);
+  // Prêtes pour une liste de polices précise : un catalogue rechargé avec un nouveau thème
+  // attend les siennes, au lieu de mesurer une police pas encore chargée.
+  const polices = useMemo(
+    () => [
+      ...new Set(
+        modeles.flatMap((candidat) =>
+          policesDuTheme(candidat.theme.typographie),
+        ),
+      ),
+    ],
+    [modeles],
+  );
+  const [policesPretes, setPolicesPretes] = useState<string[] | null>(null);
   useEffect(() => {
     let actif = true;
-    preparerPolices(
-      modeles.flatMap((candidat) => policesDuTheme(candidat.theme.typographie)),
-    )
-      .then(() => actif && setPolicesPretes(true))
+    preparerPolices(polices)
+      .then(() => actif && setPolicesPretes(polices))
       // Sans polices, l'aperçu reste lisible : photos et cadres, sans les textes.
       .catch(() => undefined);
     return () => {
       actif = false;
     };
-  }, [modeles]);
-  const mesuresPretes = policesPretes ? mesures : null;
+  }, [polices]);
+  const mesuresPretes = policesPretes === polices ? mesures : null;
   // Sur chaque tuile, la première intérieure : c'est elle qui distingue les familles.
   const apercus = useMemo(
     () =>

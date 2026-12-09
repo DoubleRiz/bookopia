@@ -4,9 +4,19 @@ import { verifier } from "./client";
 import { lireTheme } from "./themes";
 
 // Les modèles et les gabarits retirés du catalogue restent en base pour les livres qui les citent :
-// seuls les actifs sont proposés. Avec de quoi dessiner leur aperçu : thème, couverture et 4e.
-// Un thème ou un gabarit mal formé échoue ici, au parse, avant d'être dessiné.
+// seuls les actifs sont proposés.
 export async function listerModeles() {
+  const modeles = verifier(
+    await requeteModeles(
+      "id, nom, famille, nombre_doubles_pages_depart, theme(nom)",
+    ),
+  );
+  return modeles ?? [];
+}
+
+// Les mêmes, avec de quoi dessiner leur aperçu : thème, couverture et 4e. Lecture à part :
+// un thème ou un gabarit mal formé fait échouer l'aperçu, au parse, jamais la création.
+export async function listerModelesAvecApercu() {
   const modeles = verifier(
     await requeteModeles(
       `id, nom, famille, nombre_doubles_pages_depart,
@@ -43,6 +53,18 @@ function requeteModeles<Colonnes extends string>(colonnes: Colonnes) {
 }
 
 export async function listerGabaritsInterieurs() {
+  const gabarits = verifier(
+    await supabase
+      .from("gabarit")
+      .select("id, nom, role, famille, actif")
+      .eq("actif", true)
+      .eq("role", "interieur"),
+  );
+  return gabarits ?? [];
+}
+
+// Les intérieurs actifs avec leur dessin, pour l'aperçu des modèles.
+export async function listerGabaritsAApercevoir() {
   const gabarits = verifier(
     await supabase
       .from("gabarit")

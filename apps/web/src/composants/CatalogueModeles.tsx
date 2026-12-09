@@ -21,6 +21,8 @@ export function nombreDeDoublesPages(nombre: number): string {
 }
 
 // Le Livre vierge, pour partir de rien : le seul modèle à une intérieure. Il se montre vide.
+// Un choix d'affichage seulement, pas une règle métier : la base ne traite pas ce modèle à part,
+// creer_projet le copie comme les autres.
 export function estPourPartirDeRien(
   modele: Pick<ModeleAffiche, "nombre_doubles_pages_depart">,
 ): boolean {
@@ -75,10 +77,7 @@ export function CatalogueModeles({
                 </span>
                 <span className={styles.nom}>{modele.nom}</span>
                 <span className={styles.pages}>
-                  {modele.nombre_doubles_pages_depart}{" "}
-                  {modele.nombre_doubles_pages_depart > 1
-                    ? "doubles pages"
-                    : "double page"}
+                  {nombreDeDoublesPages(modele.nombre_doubles_pages_depart)}
                 </span>
               </label>
             </li>
