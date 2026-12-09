@@ -27,7 +27,7 @@ Lot L9 · Sécurité & tests. Étapes BK-121 (en-têtes de sécurité du front),
 
 Autres en-têtes : `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, et `Permissions-Policy` coupant caméra, micro et géolocalisation (aucun usage).
 
-Le sous-domaine du projet Supabase hébergé n'est connu qu'après BK-098, et `vercel.json` ne lit pas de variable : la politique autorise `https://*.supabase.co`. Coût assumé : n'importe quel projet Supabase est joignable, pas seulement le nôtre ; à resserrer sur l'adresse exacte une fois le projet créé. Resserré le 2026-12-09, après BK-098 : `img-src` et `connect-src` n'autorisent plus que `https://bzfdwikztpnysomivjnf.supabase.co`. Une préversion Vercel branchée sur un autre projet Supabase devra changer cette adresse. En local, la CSP n'est pas posée (le serveur Vite ne la sert pas) ; elle se vérifie sur le front construit, servi avec ses en-têtes.
+Le sous-domaine du projet Supabase hébergé n'était connu qu'après BK-098, et `vercel.json` ne lit pas de variable : la politique a d'abord autorisé `https://*.supabase.co`. Coût assumé : n'importe quel projet Supabase est joignable, pas seulement le nôtre ; à resserrer sur l'adresse exacte une fois le projet créé. Resserré le 2026-12-09, après BK-098 : `img-src` et `connect-src` n'autorisent plus que `https://bzfdwikztpnysomivjnf.supabase.co`. Une préversion Vercel branchée sur un autre projet Supabase devra changer cette adresse. En local, la CSP n'est pas posée (le serveur Vite ne la sert pas) ; elle se vérifie sur le front construit, servi avec ses en-têtes.
 
 ## Décisions à prendre
 
