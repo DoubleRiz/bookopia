@@ -53,7 +53,15 @@ const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
   },
   email_exists: { champs: { email: ["Un compte existe déjà avec cet email"] } },
   email_address_invalid: { champs: { email: ["Adresse e-mail invalide"] } },
-  weak_password: { champs: { motDePasse: ["Mot de passe trop faible"] } },
+  // Le message donne la règle du projet hébergé (password_requirements, BK-119), que le front ne
+  // vérifie pas : le local en est dispensé pour les comptes des e2e.
+  weak_password: {
+    champs: {
+      motDePasse: [
+        "8 caractères minimum, dont une minuscule, une majuscule et un chiffre",
+      ],
+    },
+  },
   over_request_rate_limit: {
     message: "Trop de tentatives. Patientez un instant, puis réessayez.",
   },
