@@ -42,6 +42,8 @@ export function adresseDeRetour(request: Request): string {
 export type ResultatFormulaire = {
   message?: string;
   champs?: Record<string, string[] | undefined>;
+  // Adresse dont la confirmation est attendue : l'écran propose alors de renvoyer l'e-mail.
+  emailAConfirmer?: string;
 };
 
 // Codes de Supabase Auth que le Créateur peut corriger. Un email inconnu et un mot de passe faux
@@ -63,6 +65,17 @@ const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
         "8 caractères minimum, dont une minuscule, une majuscule et un chiffre",
       ],
     },
+  },
+  // Confirmation d'e-mail activée sur le projet hébergé : le compte existe, mais le lien reçu
+  // n'a pas encore été ouvert.
+  email_not_confirmed: {
+    message:
+      "Votre adresse e-mail n'est pas encore confirmée. Ouvrez le lien reçu par e-mail, ou demandez-en un nouveau.",
+  },
+  // Supabase Auth espace les e-mails envoyés à une même adresse (60 s sur le projet hébergé).
+  over_email_send_rate_limit: {
+    message:
+      "Un e-mail vient déjà de partir. Patientez une minute avant d'en demander un autre.",
   },
   over_request_rate_limit: {
     message: "Trop de tentatives. Patientez un instant, puis réessayez.",
