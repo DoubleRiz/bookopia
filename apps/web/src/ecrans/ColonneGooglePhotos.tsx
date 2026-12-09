@@ -4,7 +4,13 @@ import {
   chargerScriptGoogle,
   demanderJeton,
   googleConfigure,
+  jetonDisponible,
 } from "../import/google/connexion";
+import {
+  afficherSelecteur,
+  fermerFenetre,
+  reserverFenetre,
+} from "../import/google/fenetre";
 import {
   attendreSelection,
   creerSession,
@@ -29,7 +35,8 @@ export type SelectionGoogle = {
 type Etat =
   | { nom: "repos" }
   | { nom: "connexion" }
-  | { nom: "attente"; pickerUri: string }
+  // `ouverte` : faux si le navigateur a bloqué la fenêtre, un clic est alors nécessaire.
+  | { nom: "attente"; pickerUri: string; ouverte: boolean }
   | { nom: "erreur"; message: string };
 
 function messageDErreur(erreur: unknown) {
@@ -47,8 +54,9 @@ function messageDErreur(erreur: unknown) {
   return "Google Photos ne répond pas. Réessayez dans un instant.";
 }
 
-// Colonne de droite de E5 : le choix des photos se fait chez Google, dans un autre onglet.
-// Démontée, elle annule l'attente et supprime la session, sauf si la sélection est déjà remise.
+// Colonne de droite de E5 : le choix des photos se fait chez Google, dans une fenêtre que
+// l'application ouvre elle-même (Google interdit l'iframe). Démontée, elle annule l'attente,
+// ferme la fenêtre et supprime la session, sauf si la sélection est déjà remise.
 export function ColonneGooglePhotos({
   onSelection,
 }: {
@@ -56,6 +64,7 @@ export function ColonneGooglePhotos({
 }) {
   const [etat, setEtat] = useState<Etat>({ nom: "repos" });
   const controleur = useRef<AbortController | null>(null);
+  const fenetre = useRef<Window | null>(null);
   const configure = googleConfigure();
 
   // Chargé d'avance : la fenêtre de consentement doit s'ouvrir dans le geste du clic.
@@ -63,7 +72,13 @@ export function ColonneGooglePhotos({
     if (configure) void chargerScriptGoogle().catch(() => undefined);
   }, [configure]);
 
-  useEffect(() => () => controleur.current?.abort(), []);
+  useEffect(
+    () => () => {
+      controleur.current?.abort();
+      fermerFenetre(fenetre.current);
+    },
+    [],
+  );
 
   if (!configure) {
     return <p className={styles.note}>Google Photos n'est pas configuré.</p>;
@@ -71,12 +86,24 @@ export function ColonneGooglePhotos({
 
   const annuler = () => {
     controleur.current?.abort();
+    fermerFenetre(fenetre.current);
+    fenetre.current = null;
     setEtat({ nom: "repos" });
+  };
+
+  // Dans le geste d'un clic : ouvre la fenêtre, ou la ramène au premier plan.
+  const ouvrir = (pickerUri: string) => {
+    fenetre.current = afficherSelecteur(pickerUri, fenetre.current);
+    setEtat({ nom: "attente", pickerUri, ouverte: fenetre.current !== null });
   };
 
   const choisir = async () => {
     const mien = new AbortController();
     controleur.current = mien;
+    // Le navigateur n'accorde qu'une fenêtre par clic. Si Google doit demander le
+    // consentement, c'est sa fenêtre qui la prend ; sinon, celle du sélecteur est réservée
+    // tout de suite, avant toute attente, et remplie dès que la session existe.
+    fenetre.current = jetonDisponible() ? reserverFenetre() : null;
     setEtat({ nom: "connexion" });
     let jeton: string | undefined;
     let idSession: string | undefined;
@@ -86,7 +113,12 @@ export function ColonneGooglePhotos({
       const session = await creerSession(jeton);
       idSession = session.id;
       if (mien.signal.aborted) return;
-      setEtat({ nom: "attente", pickerUri: session.pickerUri });
+      fenetre.current = afficherSelecteur(session.pickerUri, fenetre.current);
+      setEtat({
+        nom: "attente",
+        pickerUri: session.pickerUri,
+        ouverte: fenetre.current !== null,
+      });
 
       const fin = await attendreSelection(jeton, session, {
         signal: mien.signal,
@@ -96,6 +128,9 @@ export function ColonneGooglePhotos({
       const photos = medias.filter((media) => media.type === "PHOTO");
       const jetonRemis = jeton;
       remise = true;
+      // Normalement déjà fermée par Google (`/autoclose`) : on s'en assure.
+      fermerFenetre(fenetre.current);
+      fenetre.current = null;
       onSelection({
         sources: photos.map((media) => ({
           nom: media.mediaFile.filename,
@@ -107,6 +142,8 @@ export function ColonneGooglePhotos({
       });
     } catch (erreur) {
       if (!mien.signal.aborted) {
+        fermerFenetre(fenetre.current);
+        fenetre.current = null;
         setEtat({ nom: "erreur", message: messageDErreur(erreur) });
       }
     } finally {
@@ -135,18 +172,21 @@ export function ColonneGooglePhotos({
       )}
       {etat.nom === "attente" && (
         <>
-          <a
-            className={styles.lienGoogle}
-            href={etat.pickerUri}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ouvrir Google Photos ↗
-          </a>
           <span className={styles.zoneAide} role="status">
-            Choisissez vos photos dans l'onglet Google Photos, puis revenez ici.
+            {etat.ouverte
+              ? "Choisissez vos photos dans la fenêtre Google Photos. Elle se fermera d'elle-même."
+              : "Connecté à Google. Ouvrez Google Photos pour choisir vos photos."}
           </span>
-          <Bouton type="button" variante="secondaire" onClick={annuler}>
+          <Bouton
+            type="button"
+            variante={etat.ouverte ? "secondaire" : "principal"}
+            onClick={() => ouvrir(etat.pickerUri)}
+          >
+            {etat.ouverte
+              ? "Afficher la fenêtre Google Photos"
+              : "Ouvrir Google Photos"}
+          </Bouton>
+          <Bouton type="button" variante="tertiaire" onClick={annuler}>
             Annuler
           </Bouton>
         </>
