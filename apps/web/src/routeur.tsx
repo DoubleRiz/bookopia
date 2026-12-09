@@ -2,6 +2,12 @@ import { createBrowserRouter, Outlet } from "react-router";
 import { LienEvitement } from "./composants/LienEvitement";
 import { Accueil, chargerAccueil } from "./ecrans/Accueil";
 import { AdresseInconnue } from "./ecrans/AdresseInconnue";
+import {
+  actionRenvoiConfirmation,
+  ADRESSE_RENVOI_CONFIRMATION,
+  chargerConfirmation,
+  Confirmation,
+} from "./ecrans/Confirmation";
 import { actionConnexion, Connexion } from "./ecrans/Connexion";
 import {
   actionDeconnexion,
@@ -90,6 +96,14 @@ export const routeur = createBrowserRouter([
         Component: Inscription,
         action: actionInscription,
       },
+      // Retour du lien de l'e-mail de confirmation : vers les livres, ou un nouveau lien s'il a été refusé.
+      {
+        path: "/confirmation",
+        handle: { titre: "Lien de confirmation" } satisfies AvecTitre,
+        loader: chargerConfirmation,
+        Component: Confirmation,
+      },
+      { path: ADRESSE_RENVOI_CONFIRMATION, action: actionRenvoiConfirmation },
       { path: "/deconnexion", action: actionDeconnexion },
       {
         loader: chargerEcranCreateur,

@@ -23,3 +23,18 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+.confirmationGlobale {
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon-champ);
+  background: var(--couleur-menthe-pale);
+  color: var(--couleur-menthe-encre);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.adresse {
+  color: var(--couleur-encre);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
