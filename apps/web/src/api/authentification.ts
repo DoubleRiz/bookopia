@@ -2,6 +2,7 @@ import {
   type AuthError,
   isAuthApiError,
   isAuthRetryableFetchError,
+  isAuthWeakPasswordError,
 } from "@supabase/supabase-js";
 import type { EntreeConnexion, EntreeInscription } from "@bookopia/shared";
 import { supabase } from "../supabase";
@@ -25,6 +26,10 @@ export class ErreurAuthentification extends Error {
 function traduire(erreur: AuthError): Error {
   if (isAuthRetryableFetchError(erreur)) {
     return new ErreurReseau();
+  }
+  // supabase-js lève weak_password dans sa propre classe, que isAuthApiError ne reconnaît pas.
+  if (isAuthWeakPasswordError(erreur)) {
+    return new ErreurAuthentification("weak_password");
   }
   if (isAuthApiError(erreur) && erreur.status < 500) {
     return new ErreurAuthentification(erreur.code ?? "inconnu");
