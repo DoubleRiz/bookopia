@@ -42,6 +42,8 @@ export function adresseDeRetour(request: Request): string {
 export type ResultatFormulaire = {
   message?: string;
   champs?: Record<string, string[] | undefined>;
+  // Adresse dont la confirmation est attendue : l'écran propose alors de renvoyer l'e-mail.
+  emailAConfirmer?: string;
 };
 
 // Codes de Supabase Auth que le Créateur peut corriger. Un email inconnu et un mot de passe faux
@@ -53,7 +55,28 @@ const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
   },
   email_exists: { champs: { email: ["Un compte existe déjà avec cet email"] } },
   email_address_invalid: { champs: { email: ["Adresse e-mail invalide"] } },
-  weak_password: { champs: { motDePasse: ["Mot de passe trop faible"] } },
+  // Le message donne la règle du projet hébergé (password_requirements, BK-119), que le front ne
+  // vérifie pas : le local en est dispensé pour les comptes des e2e. La protection contre les mots
+  // de passe divulgués n'est pas activée (spec du 2026-11-20) : seules la longueur et la composition
+  // peuvent motiver ce refus.
+  weak_password: {
+    champs: {
+      motDePasse: [
+        "8 caractères minimum, dont une minuscule, une majuscule et un chiffre",
+      ],
+    },
+  },
+  // Confirmation d'e-mail activée sur le projet hébergé : le compte existe, mais le lien reçu
+  // n'a pas encore été ouvert.
+  email_not_confirmed: {
+    message:
+      "Votre adresse e-mail n'est pas encore confirmée. Ouvrez le lien reçu par e-mail, ou demandez-en un nouveau.",
+  },
+  // Supabase Auth espace les e-mails envoyés à une même adresse (60 s sur le projet hébergé).
+  over_email_send_rate_limit: {
+    message:
+      "Un e-mail vient déjà de partir. Patientez une minute avant d'en demander un autre.",
+  },
   over_request_rate_limit: {
     message: "Trop de tentatives. Patientez un instant, puis réessayez.",
   },
