@@ -20,6 +20,13 @@ export function nombreDeDoublesPages(nombre: number): string {
   return nombre > 1 ? `${nombre} doubles pages` : `${nombre} double page`;
 }
 
+// Le Livre vierge, pour partir de rien : le seul modèle à une intérieure. Il se montre vide.
+export function estPourPartirDeRien(
+  modele: Pick<ModeleAffiche, "nombre_doubles_pages_depart">,
+): boolean {
+  return modele.nombre_doubles_pages_depart === 1;
+}
+
 // Choix d'un modèle, sans rien savoir de la création : le même catalogue servira sur la vitrine (E0).
 // `apercus` : le dessin de chaque modèle, par identifiant, à la place de sa teinte.
 export function CatalogueModeles({

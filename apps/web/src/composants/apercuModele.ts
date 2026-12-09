@@ -58,6 +58,7 @@ class Remplisseur {
     legende: 0,
   };
 
+  // Sans photo d'exemple, le livre est dessiné vide : cadres photo et texte en attente.
   constructor(private photos: PhotoExemple[]) {}
 
   photoPour(cadre: { largeur: number; hauteur: number }): PhotoExemple | null {
@@ -85,6 +86,7 @@ class Remplisseur {
   }
 
   textePour(style: StyleTexte): string {
+    if (this.photos.length === 0) return "";
     const textes = TEXTES[style];
     const texte = textes[this.rangs[style] % textes.length] ?? "";
     this.rangs[style] += 1;

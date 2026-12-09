@@ -140,8 +140,10 @@ describe("doublesPagesDApercu", () => {
     expect(livre.at(-1)?.emplacement[0]?.contenu_texte).not.toBeNull();
   });
 
-  it("laisse les cadres photo vides sans photo d'exemple", () => {
+  it("dessine le livre vide sans photo d'exemple", () => {
     const livre = doublesPagesDApercu(MODELE, GABARITS, []);
-    expect(livre[1]?.emplacement.every((e) => e.photo_id === null)).toBe(true);
+    const emplacements = livre.flatMap((d) => d.emplacement);
+    expect(emplacements.every((e) => e.photo_id === null)).toBe(true);
+    expect(emplacements.every((e) => e.contenu_texte === null)).toBe(true);
   });
 });

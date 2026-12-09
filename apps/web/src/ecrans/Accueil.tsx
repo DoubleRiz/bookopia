@@ -3,7 +3,10 @@ import { lireUtilisateurConnecte } from "../api/authentification";
 import { listerModelesPublics } from "../api/catalogue";
 import { ErreurNonAuthentifie } from "../api/client";
 import { LienBouton } from "../composants/Bouton";
-import { nombreDeDoublesPages } from "../composants/CatalogueModeles";
+import {
+  estPourPartirDeRien,
+  nombreDeDoublesPages,
+} from "../composants/CatalogueModeles";
 import { Logo } from "../composants/Logo";
 import { PiedDePage } from "../composants/PiedDePage";
 import livreExemple1x from "../assets/accueil/livre-exemple-250.webp";
@@ -237,10 +240,9 @@ export function Accueil() {
               {modeles.map((modele, rang) => {
                 // Le Livre vierge n'a qu'une intérieure vide : il se montre en livre blanc,
                 // pas ouvert sur une double page remplie de sa famille.
-                const exemple =
-                  modele.nombre_doubles_pages_depart > 1
-                    ? DOUBLES_PAGES_EXEMPLE[modele.famille]
-                    : undefined;
+                const exemple = estPourPartirDeRien(modele)
+                  ? undefined
+                  : DOUBLES_PAGES_EXEMPLE[modele.famille];
                 return (
                   <li key={modele.id} className={styles.carteModele}>
                     <div

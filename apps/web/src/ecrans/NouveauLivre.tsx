@@ -17,7 +17,11 @@ import { creerProjet } from "../api/projets";
 import { ApercuModele } from "../composants/ApercuModele";
 import { doublesPagesDApercu, photosParId } from "../composants/apercuModele";
 import { Bouton } from "../composants/Bouton";
-import { CatalogueModeles } from "../composants/CatalogueModeles";
+import {
+  CatalogueModeles,
+  estPourPartirDeRien,
+  nombreDeDoublesPages,
+} from "../composants/CatalogueModeles";
 import { Champ } from "../composants/Champ";
 import { DoublePage } from "../composants/DoublePage";
 import { Modale } from "../composants/Modale";
@@ -119,7 +123,11 @@ export function NouveauLivre() {
       new Map(
         modeles.map((candidat) => [
           candidat.id,
-          doublesPagesDApercu(candidat, gabarits, PHOTOS_EXEMPLE),
+          doublesPagesDApercu(
+            candidat,
+            gabarits,
+            estPourPartirDeRien(candidat) ? [] : PHOTOS_EXEMPLE,
+          ),
         ]),
       ),
     [modeles, gabarits],
@@ -204,6 +212,11 @@ export function NouveauLivre() {
             <ApercuModele
               key={modele.id}
               nom={modele.nom}
+              note={
+                estPourPartirDeRien(modele)
+                  ? "Cadres vides, à remplir de vos photos"
+                  : "Photos et textes d'exemple"
+              }
               doublesPages={livres.get(modele.id) ?? []}
               habillage={{ theme: modele.theme, mesures: mesuresPretes }}
               photos={PHOTOS_APERCU}
@@ -221,8 +234,8 @@ export function NouveauLivre() {
               <span className={styles.libelleCopie}>Ce qui sera copié</span>
               <p>
                 {modele.theme ? `Thème ${modele.theme.nom} · ` : ""}
-                {modele.nombre_doubles_pages_depart} doubles pages. Tout est
-                modifiable dans le livre, sans effet sur le modèle.
+                {nombreDeDoublesPages(modele.nombre_doubles_pages_depart)}. Tout
+                est modifiable dans le livre, sans effet sur le modèle.
               </p>
             </div>
           )}

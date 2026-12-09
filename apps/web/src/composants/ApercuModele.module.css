@@ -45,3 +45,15 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* Sur un écran étroit, la position passe au-dessus des deux boutons. */
+@media (width < 600px) {
+  .navigation {
+    flex-wrap: wrap;
+  }
+
+  .position {
+    flex-basis: 100%;
+    order: -1;
+  }
+}

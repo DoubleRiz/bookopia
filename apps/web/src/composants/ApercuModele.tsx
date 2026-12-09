@@ -13,11 +13,14 @@ import {
 // (key) quand le modèle change : on repart de la couverture.
 export function ApercuModele({
   nom,
+  note,
   doublesPages,
   habillage,
   photos,
 }: {
   nom: string;
+  // Ce que montre le dessin : des exemples, ou des cadres vides.
+  note: string;
   doublesPages: DoublePageDuLivre[];
   habillage: Habillage;
   photos: Map<string, PhotoAffichee>;
@@ -34,7 +37,7 @@ export function ApercuModele({
         <h3 id={titreId} className={styles.titre}>
           Aperçu du modèle {nom}
         </h3>
-        <span className={styles.note}>Photos et textes d'exemple</span>
+        <span className={styles.note}>{note}</span>
       </div>
       <DoublePage doublePage={courante} habillage={habillage} photos={photos} />
       <div className={styles.navigation}>
