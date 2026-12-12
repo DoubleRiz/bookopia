@@ -35,6 +35,9 @@ export function PlanDuSite() {
             </ul>
           </li>
           <li>
+            <Link to="/compte">Mon compte</Link>
+          </li>
+          <li>
             <Link to="/mentions-legales">Mentions légales</Link>
           </li>
           <li>

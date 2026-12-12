@@ -3,6 +3,10 @@ import { lireUtilisateurConnecte } from "../api/authentification";
 import { listerModelesPublics } from "../api/catalogue";
 import { ErreurNonAuthentifie } from "../api/client";
 import { LienBouton } from "../composants/Bouton";
+import {
+  estPourPartirDeRien,
+  nombreDeDoublesPages,
+} from "../composants/CatalogueModeles";
 import { Logo } from "../composants/Logo";
 import { PiedDePage } from "../composants/PiedDePage";
 import livreExemple1x from "../assets/accueil/livre-exemple-250.webp";
@@ -252,7 +256,11 @@ export function Accueil() {
           ) : (
             <ul className={styles.grilleModeles}>
               {modeles.map((modele, rang) => {
-                const exemple = DOUBLES_PAGES_EXEMPLE[modele.famille];
+                // Le Livre vierge n'a qu'une intérieure vide : il se montre en livre blanc,
+                // pas ouvert sur une double page remplie de sa famille.
+                const exemple = estPourPartirDeRien(modele)
+                  ? undefined
+                  : DOUBLES_PAGES_EXEMPLE[modele.famille];
                 return (
                   <li key={modele.id} className={styles.carteModele}>
                     <div
@@ -276,7 +284,9 @@ export function Accueil() {
                     <div className={styles.corpsCarte}>
                       <h3 className={styles.nomModele}>{modele.nom}</h3>
                       <span className={styles.pages}>
-                        {modele.nombre_doubles_pages_depart} doubles pages
+                        {nombreDeDoublesPages(
+                          modele.nombre_doubles_pages_depart,
+                        )}
                       </span>
                       <LienBouton
                         vers={adresseEssai(modele.id, connecte)}
