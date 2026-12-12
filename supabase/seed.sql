@@ -159,7 +159,8 @@ cross join (values ('[
 ]')) as geometrie (definition);
 
 -- ---------------------------------------------------------------------------
--- Modèles de livre : dix intérieures, soit 20 pages
+-- Modèles de livre : dix intérieures, soit 20 pages. Livre vierge : une seule intérieure,
+-- pour partir de rien ; le Créateur ajoute ses doubles pages, ou importe et compose.
 -- ---------------------------------------------------------------------------
 
 insert into public.modele_livre (
@@ -178,4 +179,8 @@ values
   ('00000000-0000-4000-d000-000000000003', 'Raconté',
    '00000000-0000-4000-a000-000000000003',
    '00000000-0000-4000-c000-000000000003', '00000000-0000-4000-c000-000000000013',
-   'raconte', 10, 'modeles/raconte.jpg');
+   'raconte', 10, 'modeles/raconte.jpg'),
+  ('00000000-0000-4000-d000-000000000004', 'Livre vierge',
+   '00000000-0000-4000-a000-000000000001',
+   '00000000-0000-4000-c000-000000000001', '00000000-0000-4000-c000-000000000011',
+   'genereux', 1, 'modeles/vierge.jpg');
