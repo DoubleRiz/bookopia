@@ -5,9 +5,16 @@ const stockage = {
   list: vi.fn(),
   remove: vi.fn(),
 };
+// Requête PostgREST : chaque méthode renvoie la requête, select() la termine.
+const requete = {
+  update: vi.fn(() => requete),
+  eq: vi.fn(() => requete),
+  select: vi.fn(),
+};
 const supabase = {
   auth: { getSession: vi.fn(), signOut: vi.fn() },
   storage: { from: vi.fn(() => stockage) },
+  from: vi.fn(() => requete),
   rpc: vi.fn(),
 };
 vi.mock("../supabase", () => ({ supabase }));
@@ -109,6 +116,29 @@ describe("supprimerCompte", () => {
     });
     await expect(supprimerCompte()).rejects.toThrow();
     expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("modifierNomAffichage", () => {
+  it("écrit le nom sur la ligne du Créateur connecté, et elle seule", async () => {
+    const { modifierNomAffichage } = await charger();
+    requete.select.mockResolvedValue({
+      data: [{ id: UTILISATEUR }],
+      error: null,
+      status: 200,
+    });
+    await modifierNomAffichage({ nomAffichage: "Bob" });
+    expect(supabase.from).toHaveBeenCalledWith("utilisateur");
+    expect(requete.update).toHaveBeenCalledWith({ nom_affichage: "Bob" });
+    expect(requete.eq).toHaveBeenCalledWith("id", UTILISATEUR);
+  });
+
+  it("refuse quand la RLS ne laisse passer aucune ligne", async () => {
+    const { modifierNomAffichage } = await charger();
+    requete.select.mockResolvedValue({ data: [], error: null, status: 200 });
+    await expect(
+      modifierNomAffichage({ nomAffichage: "Bob" }),
+    ).rejects.toMatchObject({ name: "ErreurNonAuthentifie" });
   });
 });
 

@@ -41,8 +41,16 @@ export function oublierJeton() {
   jetonEnMemoire = null;
 }
 
+// Vrai si `demanderJeton` répondra sans ouvrir la fenêtre de consentement de Google.
+// Le clic reste alors libre d'ouvrir la fenêtre du sélecteur.
+export function jetonDisponible() {
+  return Boolean(
+    jetonEnMemoire && jetonEnMemoire.expireA - Date.now() > MARGE_MS,
+  );
+}
+
 export async function demanderJeton(): Promise<string> {
-  if (jetonEnMemoire && jetonEnMemoire.expireA - Date.now() > MARGE_MS) {
+  if (jetonEnMemoire && jetonDisponible()) {
     return jetonEnMemoire.valeur;
   }
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
