@@ -64,8 +64,12 @@ export const connexionSchema = z.object({
   motDePasse: z.string().min(1).max(128),
 });
 
+// Renvoi de l'e-mail de confirmation : l'adresse seule, normalisée comme à l'inscription.
+export const renvoiConfirmationSchema = z.object({ email: emailSchema });
+
 export type EntreeInscription = z.infer<typeof inscriptionSchema>;
 export type EntreeConnexion = z.infer<typeof connexionSchema>;
+export type EntreeRenvoiConfirmation = z.infer<typeof renvoiConfirmationSchema>;
 
 // Plafond de photos par livre. La base fait foi : le trigger verifier_plafond_photos refuse
 // la 101e ligne. L'import le vérifie avant de préparer, pour ne déposer aucun fichier inutile.

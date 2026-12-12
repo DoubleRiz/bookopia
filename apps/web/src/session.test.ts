@@ -16,3 +16,20 @@ describe("erreurDeFormulaire", () => {
     ]);
   });
 });
+
+describe("erreurDeFormulaire, confirmation d'e-mail", () => {
+  it("explique qu'une adresse doit être confirmée avant la connexion", () => {
+    expect(
+      erreurDeFormulaire(new ErreurAuthentification("email_not_confirmed"))
+        .message,
+    ).toMatch(/pas encore confirmée/);
+  });
+
+  it("demande de patienter quand un e-mail vient d'être envoyé", () => {
+    expect(
+      erreurDeFormulaire(
+        new ErreurAuthentification("over_email_send_rate_limit"),
+      ).message,
+    ).toMatch(/Patientez une minute/);
+  });
+});

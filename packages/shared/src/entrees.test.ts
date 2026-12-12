@@ -9,6 +9,7 @@ import {
   PHOTOS_PAR_LIVRE_MAX,
   poserPhotoSchema,
   renommerProjetSchema,
+  renvoiConfirmationSchema,
 } from "./entrees";
 
 // Identifiant du catalogue de départ : bien formé pour PostgreSQL, hors variante RFC.
@@ -133,6 +134,15 @@ describe("connexionSchema", () => {
     expect(
       accepte(connexionSchema)({ email: "bob@exemple.fr", motDePasse: "" }),
     ).toBe(false);
+  });
+});
+
+describe("renvoiConfirmationSchema", () => {
+  it("normalise l'adresse comme à l'inscription et refuse une adresse invalide", () => {
+    expect(
+      renvoiConfirmationSchema.parse({ email: " Bob@Exemple.FR " }),
+    ).toEqual({ email: "bob@exemple.fr" });
+    expect(accepte(renvoiConfirmationSchema)({ email: "bob" })).toBe(false);
   });
 });
 

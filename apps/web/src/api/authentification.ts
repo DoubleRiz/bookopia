@@ -4,7 +4,11 @@ import {
   isAuthRetryableFetchError,
   isAuthWeakPasswordError,
 } from "@supabase/supabase-js";
-import type { EntreeConnexion, EntreeInscription } from "@bookopia/shared";
+import type {
+  EntreeConnexion,
+  EntreeInscription,
+  EntreeRenvoiConfirmation,
+} from "@bookopia/shared";
 import { supabase } from "../supabase";
 import { ErreurNonAuthentifie, ErreurReseau, verifier } from "./client";
 
@@ -45,12 +49,34 @@ export async function connecter(entree: EntreeConnexion) {
   if (error) throw traduire(error);
 }
 
+// Adresse où le lien de l'e-mail de confirmation ramène le Créateur. Supabase Auth ne la suit que si
+// elle figure dans ses « Redirect URLs » ; sinon il renvoie au Site URL, sur l'accueil.
+function adresseDeConfirmation(): string {
+  return new URL("/confirmation", window.location.origin).href;
+}
+
 // Le nom d'affichage voyage dans les métadonnées : le trigger d'inscription crée la ligne utilisateur.
-export async function inscrire(entree: EntreeInscription) {
-  const { error } = await supabase.auth.signUp({
+// Sans session en retour, Supabase Auth attend que l'adresse soit confirmée par le lien envoyé.
+export async function inscrire(
+  entree: EntreeInscription,
+): Promise<{ confirmationRequise: boolean }> {
+  const { data, error } = await supabase.auth.signUp({
     email: entree.email,
     password: entree.motDePasse,
-    options: { data: { nom_affichage: entree.nomAffichage } },
+    options: {
+      data: { nom_affichage: entree.nomAffichage },
+      emailRedirectTo: adresseDeConfirmation(),
+    },
+  });
+  if (error) throw traduire(error);
+  return { confirmationRequise: data.session === null };
+}
+
+export async function renvoyerConfirmation(entree: EntreeRenvoiConfirmation) {
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: entree.email,
+    options: { emailRedirectTo: adresseDeConfirmation() },
   });
   if (error) throw traduire(error);
 }
