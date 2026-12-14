@@ -3,6 +3,10 @@ import { lireUtilisateurConnecte } from "../api/authentification";
 import { listerModelesPublics } from "../api/catalogue";
 import { ErreurNonAuthentifie } from "../api/client";
 import { LienBouton } from "../composants/Bouton";
+import {
+  estPourPartirDeRien,
+  nombreDeDoublesPages,
+} from "../composants/CatalogueModeles";
 import { Logo } from "../composants/Logo";
 import { PiedDePage } from "../composants/PiedDePage";
 import livreExemple1x from "../assets/accueil/livre-exemple-250.webp";
@@ -133,23 +137,41 @@ function adresseEssai(modeleId: string, connecte: boolean) {
 }
 
 // E0 : la porte d'entrée. L'espace « Mes livres » n'est accessible qu'une fois connecté.
+// En-tête de E0. Sans session, deux portes côte à côte : se connecter, simple lien comme
+// « Accueil », et créer un compte, seul bouton de l'en-tête (le geste attendu d'un nouveau visiteur). Les libellés reprennent les titres
+// des écrans E1 et E2, pour que le lien annonce l'écran qu'il ouvre (RGAA 6.1).
+export function EnteteAccueil({ connecte }: { connecte: boolean }) {
+  return (
+    <header className={styles.entete}>
+      <Logo vers="/" />
+      <div className={styles.espaceur} />
+      <Link
+        to="/"
+        className={[styles.lienNavigation, styles.lienAccueil].join(" ")}
+        aria-current="page"
+      >
+        Accueil
+      </Link>
+      {connecte ? (
+        <LienBouton vers="/livres">Mes livres</LienBouton>
+      ) : (
+        <div className={styles.portesVisiteur}>
+          <Link to="/connexion" className={styles.lienNavigation}>
+            Se connecter
+          </Link>
+          <LienBouton vers="/inscription">Créer un compte</LienBouton>
+        </div>
+      )}
+    </header>
+  );
+}
+
 export function Accueil() {
   const { connecte, modeles } = useLoaderData<typeof chargerAccueil>();
 
   return (
     <div className={styles.ecran}>
-      <header className={styles.entete}>
-        <Logo vers="/" />
-        <div className={styles.espaceur} />
-        <Link to="/" className={styles.lienNavigation} aria-current="page">
-          Accueil
-        </Link>
-        {connecte ? (
-          <LienBouton vers="/livres">Mes livres</LienBouton>
-        ) : (
-          <LienBouton vers="/connexion">Connexion</LienBouton>
-        )}
-      </header>
+      <EnteteAccueil connecte={connecte} />
 
       <main>
         <section className={styles.accroche}>
@@ -234,7 +256,11 @@ export function Accueil() {
           ) : (
             <ul className={styles.grilleModeles}>
               {modeles.map((modele, rang) => {
-                const exemple = DOUBLES_PAGES_EXEMPLE[modele.famille];
+                // Le Livre vierge n'a qu'une intérieure vide : il se montre en livre blanc,
+                // pas ouvert sur une double page remplie de sa famille.
+                const exemple = estPourPartirDeRien(modele)
+                  ? undefined
+                  : DOUBLES_PAGES_EXEMPLE[modele.famille];
                 return (
                   <li key={modele.id} className={styles.carteModele}>
                     <div
@@ -258,7 +284,9 @@ export function Accueil() {
                     <div className={styles.corpsCarte}>
                       <h3 className={styles.nomModele}>{modele.nom}</h3>
                       <span className={styles.pages}>
-                        {modele.nombre_doubles_pages_depart} doubles pages
+                        {nombreDeDoublesPages(
+                          modele.nombre_doubles_pages_depart,
+                        )}
                       </span>
                       <LienBouton
                         vers={adresseEssai(modele.id, connecte)}

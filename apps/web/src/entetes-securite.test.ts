@@ -36,13 +36,13 @@ describe("en-têtes de sécurité du front (BK-121)", () => {
     expect(directive("default-src")).toBe("default-src 'self'");
     expect(directive("object-src")).toBe("object-src 'none'");
     expect(directive("connect-src")).toBe(
-      "connect-src 'self' https://bzfdwikztpnysomivjnf.supabase.co https://accounts.google.com https://photospicker.googleapis.com https://*.googleusercontent.com",
+      "connect-src 'self' https://hbviurolqdejpqwwdslr.supabase.co https://accounts.google.com https://photospicker.googleapis.com https://*.googleusercontent.com",
     );
   });
 
   it("ne charge d'images Supabase que du projet de prod", () => {
     expect(directive("img-src")).toBe(
-      "img-src 'self' data: blob: https://bzfdwikztpnysomivjnf.supabase.co https://lh3.googleusercontent.com",
+      "img-src 'self' data: blob: https://hbviurolqdejpqwwdslr.supabase.co https://lh3.googleusercontent.com",
     );
   });
 

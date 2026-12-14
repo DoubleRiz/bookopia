@@ -6,6 +6,7 @@ import {
   deplacerDoublePageSchema,
   insererDoublePageSchema,
   inscriptionSchema,
+  modifierNomAffichageSchema,
   PHOTOS_PAR_LIVRE_MAX,
   poserPhotoSchema,
   renommerProjetSchema,
@@ -120,6 +121,21 @@ describe("inscriptionSchema", () => {
     expect(valide({ ...inscription, nomAffichage: "x".repeat(81) })).toBe(
       false,
     );
+  });
+});
+
+describe("modifierNomAffichageSchema", () => {
+  it("retire les espaces autour du nom", () => {
+    expect(modifierNomAffichageSchema.parse({ nomAffichage: " Bob " })).toEqual(
+      { nomAffichage: "Bob" },
+    );
+  });
+
+  it("refuse un nom vide ou de plus de 80 caractères, comme la base", () => {
+    const valide = accepte(modifierNomAffichageSchema);
+    expect(valide({ nomAffichage: "   " })).toBe(false);
+    expect(valide({ nomAffichage: "x".repeat(81) })).toBe(false);
+    expect(valide({ nomAffichage: "x".repeat(80) })).toBe(true);
   });
 });
 

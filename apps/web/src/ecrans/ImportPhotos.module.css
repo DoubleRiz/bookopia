@@ -154,11 +154,6 @@
   flex: 1;
 }
 
-.lienGoogle {
-  color: var(--couleur-encre);
-  font-weight: 700;
-}
-
 .erreurColonne {
   color: var(--couleur-rose-encre);
   font-size: var(--taille-petit);

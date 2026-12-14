@@ -309,7 +309,7 @@ select set_config('request.jwt.claims', '{"role": "anon"}', true);
 
 select is(
   (select count(*) from public.modele_livre),
-  3::bigint,
+  4::bigint,
   'Le visiteur voit les modèles de livre'
 );
 

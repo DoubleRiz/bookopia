@@ -50,11 +50,19 @@ export type EntreePoserPhoto = z.infer<typeof poserPhotoSchema>;
 // Normalisé ici plutôt qu'en base : l'unicité de l'email ne doit pas dépendre de la casse.
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
 
+// Même règle que la contrainte check de utilisateur.nom_affichage : de 1 à 80 caractères utiles.
+const nomAffichageSchema = z.string().trim().min(1).max(80);
+
 export const inscriptionSchema = z.object({
   email: emailSchema,
   // Le minimum est aussi celui de Supabase Auth (minimum_password_length dans supabase/config.toml).
   motDePasse: z.string().min(8).max(128),
-  nomAffichage: z.string().trim().min(1).max(80),
+  nomAffichage: nomAffichageSchema,
+});
+
+// Page « Mon compte » : le Créateur change son nom d'affichage, seule colonne qu'il peut modifier.
+export const modifierNomAffichageSchema = z.object({
+  nomAffichage: nomAffichageSchema,
 });
 
 // Aucune règle de longueur à la connexion : la refuser trahirait la règle d'inscription
@@ -68,6 +76,9 @@ export const connexionSchema = z.object({
 export const renvoiConfirmationSchema = z.object({ email: emailSchema });
 
 export type EntreeInscription = z.infer<typeof inscriptionSchema>;
+export type EntreeModifierNomAffichage = z.infer<
+  typeof modifierNomAffichageSchema
+>;
 export type EntreeConnexion = z.infer<typeof connexionSchema>;
 export type EntreeRenvoiConfirmation = z.infer<typeof renvoiConfirmationSchema>;
 

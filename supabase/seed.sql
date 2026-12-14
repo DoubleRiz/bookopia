@@ -12,19 +12,19 @@
 insert into public.theme (id, nom, palette, rayon_angles, bordure_cadre, marge_interieure, typographie)
 values
   ('00000000-0000-4000-a000-000000000001', 'Classique',
-   '{"fond": "#FAF7F2", "texte": "#3E3856"}', 0, null, 0, '{
+   '{"fond": "#FFFFFF", "texte": "#3E3856"}', 0, null, 0, '{
      "titre": {"police": "EB Garamond", "graisse": 500, "italique": false, "taille_pt": 18},
      "legende": {"police": "EB Garamond", "graisse": 400, "italique": true, "taille_pt": 10},
      "alignement": "centre", "ancrage": "haut", "styles_masques": []
    }'),
   ('00000000-0000-4000-a000-000000000002', 'Moderne',
-   '{"fond": "#F4EFFC", "texte": "#1E1B2E"}', 0, null, 0, '{
+   '{"fond": "#FFFFFF", "texte": "#1E1B2E"}', 0, null, 0, '{
      "titre": {"police": "Nunito", "graisse": 800, "italique": false, "taille_pt": 18},
      "legende": {"police": "Nunito", "graisse": 400, "italique": false, "taille_pt": 9},
      "alignement": "gauche", "ancrage": "haut", "styles_masques": []
    }'),
   ('00000000-0000-4000-a000-000000000003', 'Carnet',
-   '{"fond": "#FFF5E6", "texte": "#2F4A80"}', 0, '{"filet_pt": 0.5}', 0, '{
+   '{"fond": "#FFFFFF", "texte": "#2F4A80"}', 0, '{"filet_pt": 0.5}', 0, '{
      "titre": {"police": "Nunito", "graisse": 700, "italique": false, "taille_pt": 15},
      "legende": {"police": "Caveat", "graisse": 600, "italique": false, "taille_pt": 15},
      "alignement": "exterieur", "ancrage": "bas", "styles_masques": []
@@ -159,7 +159,8 @@ cross join (values ('[
 ]')) as geometrie (definition);
 
 -- ---------------------------------------------------------------------------
--- Modèles de livre : dix intérieures, soit 20 pages
+-- Modèles de livre : dix intérieures, soit 20 pages. Livre vierge : une seule intérieure,
+-- pour partir de rien ; le Créateur ajoute ses doubles pages, ou importe et compose.
 -- ---------------------------------------------------------------------------
 
 insert into public.modele_livre (
@@ -178,4 +179,8 @@ values
   ('00000000-0000-4000-d000-000000000003', 'Raconté',
    '00000000-0000-4000-a000-000000000003',
    '00000000-0000-4000-c000-000000000003', '00000000-0000-4000-c000-000000000013',
-   'raconte', 10, 'modeles/raconte.jpg');
+   'raconte', 10, 'modeles/raconte.jpg'),
+  ('00000000-0000-4000-d000-000000000004', 'Livre vierge',
+   '00000000-0000-4000-a000-000000000001',
+   '00000000-0000-4000-c000-000000000001', '00000000-0000-4000-c000-000000000011',
+   'genereux', 1, 'modeles/vierge.jpg');

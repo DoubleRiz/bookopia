@@ -14,7 +14,7 @@
 
 .grille {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: var(--espace-4);
   margin: 0;
   padding: 0;
@@ -41,6 +41,23 @@
   margin-bottom: var(--espace-1);
   border: 2px solid transparent;
   border-radius: 12px;
+}
+
+/* Le dessin d'une double page : sa forme, 2 pour 1, sur le fond de la surcouche. */
+.dessin {
+  display: flex;
+  align-items: center;
+  aspect-ratio: auto;
+  padding: var(--espace-2);
+  background: var(--couleur-lavande-pale);
+}
+
+.dessin > * {
+  flex: 1;
+}
+
+.dessin figcaption {
+  display: none;
 }
 
 .choix:checked + .apercu {

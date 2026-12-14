@@ -44,14 +44,15 @@ function Entete({
       </NavLink>
       {utilisateur ? (
         <>
-          <span
+          {/* La pastille mène à la page du compte ; son nom dit aussi qui est connecté. */}
+          <NavLink
+            to="/compte"
             className={styles.avatar}
-            role="img"
-            title={utilisateur.nom_affichage}
-            aria-label={`Connecté en tant que ${utilisateur.nom_affichage}`}
+            title={`Mon compte (${utilisateur.nom_affichage})`}
+            aria-label={`Mon compte, connecté en tant que ${utilisateur.nom_affichage}`}
           >
             {utilisateur.nom_affichage.charAt(0).toUpperCase()}
-          </span>
+          </NavLink>
           <Form method="post" action="/deconnexion">
             <Bouton type="submit" variante="tertiaire">
               Se déconnecter

@@ -16,6 +16,13 @@
   flex: 1;
 }
 
+/* Sans session : un lien et un seul bouton, côte à côte. */
+.portesVisiteur {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+}
+
 .lienNavigation {
   display: inline-flex;
   align-items: center;
@@ -29,13 +36,19 @@
   text-decoration: none;
 }
 
-.lienNavigation:hover,
-.lienNavigation[aria-current="page"] {
-  background: var(--couleur-lavande-pale);
+/* Liens sans fond : seul « Créer un compte » a l'allure d'un bouton. La page courante est
+   marquée par un trait sous le texte et la graisse, pas seulement par la couleur (RGAA 3.1). */
+.lienNavigation:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
 .lienNavigation[aria-current="page"] {
   font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--couleur-cta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 /* Accroche : texte à gauche, décor à droite, jamais de texte sur la forme. */
@@ -494,6 +507,41 @@
 
   .entete > a:last-child {
     padding-inline: 14px;
+  }
+
+  /* Le logo mène déjà à l'accueil, page courante : le lien « Accueil » laisse la place aux deux portes. */
+  .lienAccueil {
+    display: none;
+  }
+
+  /* Si la ligne ne suffit pas, les portes passent sous le logo, alignées à droite, sans s'étirer. */
+  .entete {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .portesVisiteur {
+    margin-left: auto;
+  }
+
+  .portesVisiteur > a:last-child {
+    padding-inline: 12px;
+  }
+}
+
+/* Tout tient sur une ligne jusqu'à 360 px ; en dessous, les portes passent sous le logo. */
+@media (width < 400px) {
+  /* Les portes gardent leur propre écart ; la marge automatique les sépare du logo. */
+  .entete {
+    gap: 0;
+  }
+
+  .entete > a:first-child {
+    font-size: 20px;
+  }
+
+  .portesVisiteur > .lienNavigation {
+    padding-inline: 6px;
   }
 
   .accroche {

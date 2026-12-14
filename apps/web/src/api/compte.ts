@@ -1,3 +1,4 @@
+import type { EntreeModifierNomAffichage } from "@bookopia/shared";
 import { supabase } from "../supabase";
 import { ErreurBase, ErreurNonAuthentifie, verifier } from "./client";
 import { cheminsSousDossier, enLots, type EntreeDossier } from "./dossiers";
@@ -29,6 +30,48 @@ async function listerUnNiveau(
   }
 }
 
+// Ce que la page « Mon compte » montre : la ligne utilisateur (filtrée par la RLS) et l'adresse,
+// qui vit dans Supabase Auth et non dans une table de l'application.
+export type Profil = {
+  email: string;
+  nom_affichage: string;
+  cree_le: string;
+};
+
+async function idDuCreateur(): Promise<string> {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session) throw new ErreurNonAuthentifie();
+  return data.session.user.id;
+}
+
+export async function lireProfil(): Promise<Profil> {
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session) throw new ErreurNonAuthentifie();
+  const ligne = verifier(
+    await supabase
+      .from("utilisateur")
+      .select("nom_affichage, cree_le")
+      .eq("id", data.session.user.id)
+      .maybeSingle(),
+  );
+  if (!ligne) throw new ErreurNonAuthentifie();
+  return { ...ligne, email: data.session.user.email ?? "" };
+}
+
+// La RLS (« Un créateur modifie sa ligne ») et le droit de colonne (update (nom_affichage) seul)
+// bornent l'écriture au nom du Créateur connecté ; la contrainte check revérifie la longueur.
+// Aucune ligne renvoyée : la ligne n'est plus la sienne, sa session n'est plus valable.
+export async function modifierNomAffichage(entree: EntreeModifierNomAffichage) {
+  const lignes = verifier(
+    await supabase
+      .from("utilisateur")
+      .update({ nom_affichage: entree.nomAffichage })
+      .eq("id", await idDuCreateur())
+      .select("id"),
+  );
+  if (!lignes?.length) throw new ErreurNonAuthentifie();
+}
+
 // Contrairement à supprimerFichiers (photos.ts), une erreur est levée : la suppression du compte
 // doit s'arrêter si un fichier résiste, la base refuserait de toute façon.
 async function retirer(bucket: Bucket, chemins: string[]) {
@@ -43,9 +86,7 @@ async function retirer(bucket: Bucket, chemins: string[]) {
 // et en cascade ses livres. Elle refuse s'il reste un fichier. Si l'onglet se ferme entre les deux,
 // le compte existe encore, sans fichiers : il suffit de recommencer.
 export async function supprimerCompte() {
-  const { data, error } = await supabase.auth.getSession();
-  if (error || !data.session) throw new ErreurNonAuthentifie();
-  const utilisateurId = data.session.user.id;
+  const utilisateurId = await idDuCreateur();
 
   for (const bucket of BUCKETS) {
     const chemins = await cheminsSousDossier(
