@@ -65,6 +65,7 @@ Alternative écartée : passer supabase-js en flux PKCE. Il faudrait changer le 
 - `shared` : schémas `demandeReinitialisationSchema` et `nouveauMotDePasseSchema` (mêmes bornes que l'inscription).
 - `web`, unitaire : adresse de retour construite depuis `window.location.origin`, refus d'envoi rapproché masqué, traduction de `same_password`.
 - e2e (`e2e/mot-de-passe.spec.ts`), sur Supabase local : parcours complet avec l'e-mail lu dans la boîte de test (Mailpit, port 54324), connexion avec le nouveau mot de passe, ancien refusé, lien réutilisé refusé ; même réponse pour une adresse inconnue ; lien d'erreur `otp_expired`.
+- La CI démarrait Supabase sans Mailpit (`-x …,mailpit,…`) : il y est gardé, sinon l'envoi de l'e-mail échoue et le parcours complet ne peut pas lire le lien. Coût : un conteneur de plus au démarrage du job e2e.
 
 ## Hors périmètre
 
