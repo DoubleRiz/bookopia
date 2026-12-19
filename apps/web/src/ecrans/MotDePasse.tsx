@@ -141,7 +141,7 @@ function NouveauMotDePasse() {
       <div className={styles.titre}>
         <h1>Choisir un nouveau mot de passe</h1>
         <p className={styles.sousTitre}>
-          Vous serez ensuite connecté et retrouverez vos livres.
+          Vous retrouverez ensuite vos livres, sans vous reconnecter.
         </p>
       </div>
       <Form method="post" className={styles.formulaire}>
