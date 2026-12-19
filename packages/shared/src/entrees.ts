@@ -53,10 +53,12 @@ const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
 // Même règle que la contrainte check de utilisateur.nom_affichage : de 1 à 80 caractères utiles.
 const nomAffichageSchema = z.string().trim().min(1).max(80);
 
+// Le minimum est aussi celui de Supabase Auth (minimum_password_length dans supabase/config.toml).
+const nouveauMotDePasse = z.string().min(8).max(128);
+
 export const inscriptionSchema = z.object({
   email: emailSchema,
-  // Le minimum est aussi celui de Supabase Auth (minimum_password_length dans supabase/config.toml).
-  motDePasse: z.string().min(8).max(128),
+  motDePasse: nouveauMotDePasse,
   nomAffichage: nomAffichageSchema,
 });
 
@@ -75,12 +77,24 @@ export const connexionSchema = z.object({
 // Renvoi de l'e-mail de confirmation : l'adresse seule, normalisée comme à l'inscription.
 export const renvoiConfirmationSchema = z.object({ email: emailSchema });
 
+// E3, première étape : l'adresse qui recevra le lien de réinitialisation.
+export const demandeReinitialisationSchema = z.object({ email: emailSchema });
+
+// E3, seconde étape : même règle qu'à l'inscription.
+export const nouveauMotDePasseSchema = z.object({
+  motDePasse: nouveauMotDePasse,
+});
+
 export type EntreeInscription = z.infer<typeof inscriptionSchema>;
 export type EntreeModifierNomAffichage = z.infer<
   typeof modifierNomAffichageSchema
 >;
 export type EntreeConnexion = z.infer<typeof connexionSchema>;
 export type EntreeRenvoiConfirmation = z.infer<typeof renvoiConfirmationSchema>;
+export type EntreeDemandeReinitialisation = z.infer<
+  typeof demandeReinitialisationSchema
+>;
+export type EntreeNouveauMotDePasse = z.infer<typeof nouveauMotDePasseSchema>;
 
 // Plafond de photos par livre. La base fait foi : le trigger verifier_plafond_photos refuse
 // la 101e ligne. L'import le vérifie avant de préparer, pour ne déposer aucun fichier inutile.
