@@ -93,7 +93,8 @@ test("le Créateur qui a oublié son mot de passe en choisit un nouveau depuis l
     /^http:\/\/localhost:\d+\/mot-de-passe$/,
   );
   await oubli.goto(lien);
-  await expect(oubli).toHaveURL(/\/mot-de-passe$/);
+  // supabase-js efface le fragment des jetons et laisse un « # » vide.
+  await expect(oubli).toHaveURL(/\/mot-de-passe#?$/);
   await expect(oubli).toHaveTitle("Nouveau mot de passe · Bookopia");
   await expect(
     oubli.getByRole("heading", {
