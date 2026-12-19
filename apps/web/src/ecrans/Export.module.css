@@ -190,101 +190,11 @@
   font-weight: 600;
 }
 
-/* Barre de progression : le natif pour la sémantique, le dessin pour la maquette. */
-.barre {
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 10px;
-  overflow: hidden;
-  border: none;
-  border-radius: var(--rayon-pill);
-  background: var(--couleur-fond);
-}
-
-.barre::-webkit-progress-bar {
-  background: var(--couleur-fond);
-}
-
-.barre::-webkit-progress-value {
-  border-radius: var(--rayon-pill);
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--couleur-cta) 0 8px,
-    var(--couleur-bordure) 8px 16px
-  );
-  background-size: 22.6px 100%;
-  transition: width 200ms ease;
-  animation: avance 800ms linear infinite;
-}
-
-.barre::-moz-progress-bar {
-  border-radius: var(--rayon-pill);
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--couleur-cta) 0 8px,
-    var(--couleur-bordure) 8px 16px
-  );
-  background-size: 22.6px 100%;
-  animation: avance 800ms linear infinite;
-}
-
-@keyframes avance {
-  to {
-    background-position-x: 22.6px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .barre::-webkit-progress-value,
-  .barre::-moz-progress-bar {
-    animation: none;
-  }
-}
-
 .titrePdf {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--espace-3);
-}
-
-/* Badges d'état : pastille et libellé, jamais la couleur seule (design system §6). */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 10px;
-  border-radius: var(--rayon-pill);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.badge::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentcolor;
-}
-
-.succes {
-  background: var(--couleur-menthe-pale);
-  color: var(--couleur-menthe-encre);
-}
-
-.succes::before {
-  background: var(--couleur-pastille-succes);
-}
-
-.attention {
-  background: var(--couleur-beurre-pale);
-  color: var(--couleur-beurre-encre);
-}
-
-.attention::before {
-  background: var(--couleur-pastille-attention);
 }
 
 .fichier {

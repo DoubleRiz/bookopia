@@ -13,6 +13,8 @@ export function EtatVide({
 }) {
   return (
     <div className={styles.etatVide}>
+      {/* La forme du design system : un cercle lavande et sa pastille corail, décoratifs. */}
+      <span className={styles.forme} aria-hidden="true" />
       <h2>{titre}</h2>
       <p className={styles.texte}>{children}</p>
       {action}

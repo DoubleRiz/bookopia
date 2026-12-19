@@ -1,0 +1,103 @@
+/* Badge du design system (§6) : pill, 700 · 12, pastille de 7 px. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 8px;
+  border-radius: var(--rayon-pill);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pastille {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* Sur une vignette ou un cadre : 10 px, fond opaque, pastille de 6 px. */
+.mini {
+  gap: 4px;
+  padding: 4px 7px 4px 5px;
+  font-size: 10px;
+  box-shadow: var(--ombre-contact);
+}
+
+.mini .pastille {
+  width: 6px;
+  height: 6px;
+}
+
+.neutre {
+  background: var(--couleur-lavande-pale);
+  color: var(--couleur-encre);
+}
+
+.neutre .pastille {
+  background: var(--couleur-pastille-neutre);
+}
+
+.enCours {
+  background: var(--couleur-ciel-pale);
+  color: var(--couleur-ciel-encre);
+}
+
+.enCours .pastille {
+  background: var(--couleur-pastille-en-cours);
+}
+
+.attention {
+  background: var(--couleur-beurre-pale);
+  color: var(--couleur-beurre-encre);
+}
+
+.attention .pastille {
+  background: var(--couleur-pastille-attention);
+}
+
+.succes {
+  background: var(--couleur-menthe-pale);
+  color: var(--couleur-menthe-encre);
+}
+
+.succes .pastille {
+  background: var(--couleur-pastille-succes);
+}
+
+.erreur {
+  background: var(--couleur-rose-pale);
+  color: var(--couleur-rose-encre);
+}
+
+.erreur .pastille {
+  background: var(--couleur-pastille-erreur);
+}
+
+/* Hors-jeu : contour lavande en ombre intérieure, pour ne pas changer la taille du badge. */
+.inactif {
+  background: var(--couleur-fond);
+  color: var(--couleur-texte-secondaire);
+  box-shadow: inset 0 0 0 1px var(--couleur-lavande);
+}
+
+.inactif.mini {
+  box-shadow:
+    inset 0 0 0 1px var(--couleur-lavande),
+    var(--ombre-contact);
+}
+
+.inactif .pastille {
+  background: var(--couleur-bordure);
+}
+
+.final {
+  background: var(--couleur-encre);
+  color: var(--couleur-fond);
+}
+
+.final .pastille {
+  background: var(--couleur-menthe);
+}
