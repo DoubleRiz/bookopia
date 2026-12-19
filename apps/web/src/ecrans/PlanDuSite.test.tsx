@@ -15,6 +15,7 @@ describe("PlanDuSite", () => {
     "/",
     "/connexion",
     "/inscription",
+    "/mot-de-passe",
     "/livres",
     "/livres/nouveau",
     "/compte",

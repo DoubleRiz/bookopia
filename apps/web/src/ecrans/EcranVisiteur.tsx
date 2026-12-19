@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { Logo } from "../composants/Logo";
 import styles from "./EcranVisiteur.module.css";
 
-// Enveloppe des écrans du Visiteur (E1, E2) : en-tête réduit, formulaire à gauche, décor à droite.
+// Enveloppe des écrans du Visiteur (E1, E2, E3) : en-tête réduit, formulaire à gauche, décor à droite.
 // Le lien d'en-tête conserve l'adresse de retour : passer de la connexion à l'inscription ne la perd pas.
 export function EcranVisiteur({
   invite,

@@ -8,6 +8,7 @@ import {
   changerMotDePasse,
   demanderReinitialisation,
   ErreurAuthentification,
+  etapeDeReinitialisation,
   inscrire,
   renvoyerConfirmation,
 } from "./authentification";
@@ -20,10 +21,23 @@ const supabase = vi.hoisted(() => ({
     resend: vi.fn(),
     resetPasswordForEmail: vi.fn(),
     updateUser: vi.fn(),
+    getSession: vi.fn(),
   },
 }));
+// État du lien de l'e-mail, posé par supabase.ts au chargement de la page.
+const lien = vi.hoisted(() => ({
+  recuperation: false,
+  erreur: null as string | null,
+}));
 const terminerRecuperation = vi.hoisted(() => vi.fn());
-vi.mock("../supabase", () => ({ supabase, terminerRecuperation }));
+vi.mock("../supabase", () => ({
+  supabase,
+  terminerRecuperation,
+  recuperationEnCours: () => lien.recuperation,
+  get erreurDuLienRecu() {
+    return lien.erreur;
+  },
+}));
 
 const entree = {
   email: "createur@bookopia.test",
@@ -201,5 +215,56 @@ describe("changerMotDePasse", () => {
     await expect(
       changerMotDePasse({ motDePasse: "nouveau-mdp" }),
     ).rejects.toBeInstanceOf(ErreurNonAuthentifie);
+  });
+});
+
+describe("etapeDeReinitialisation", () => {
+  beforeEach(() => {
+    lien.recuperation = false;
+    lien.erreur = null;
+    terminerRecuperation.mockClear();
+  });
+
+  it("propose le nouveau mot de passe au retour d'un lien valide", async () => {
+    lien.recuperation = true;
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: { access_token: "jeton" } },
+      error: null,
+    });
+
+    await expect(etapeDeReinitialisation()).resolves.toEqual({
+      etape: "nouveau",
+    });
+  });
+
+  it("revient à la demande quand le lien n'a pas ouvert de session", async () => {
+    lien.recuperation = true;
+    supabase.auth.getSession.mockResolvedValue({
+      data: { session: null },
+      error: null,
+    });
+
+    await expect(etapeDeReinitialisation()).resolves.toEqual({
+      etape: "demande",
+      lienRefuse: true,
+    });
+    expect(terminerRecuperation).toHaveBeenCalledOnce();
+  });
+
+  it("signale un lien refusé par Supabase Auth (expiré ou déjà servi)", async () => {
+    lien.erreur = "otp_expired";
+
+    await expect(etapeDeReinitialisation()).resolves.toEqual({
+      etape: "demande",
+      lienRefuse: true,
+    });
+  });
+
+  it("affiche la demande sans alerte par défaut, même avec une session ordinaire", async () => {
+    await expect(etapeDeReinitialisation()).resolves.toEqual({
+      etape: "demande",
+      lienRefuse: false,
+    });
+    expect(supabase.auth.getSession).not.toHaveBeenCalled();
   });
 });

@@ -12,7 +12,12 @@ import type {
   EntreeNouveauMotDePasse,
   EntreeRenvoiConfirmation,
 } from "@bookopia/shared";
-import { supabase, terminerRecuperation } from "../supabase";
+import {
+  erreurDuLienRecu,
+  recuperationEnCours,
+  supabase,
+  terminerRecuperation,
+} from "../supabase";
 import { ErreurNonAuthentifie, ErreurReseau, verifier } from "./client";
 
 export type Utilisateur = {
@@ -97,6 +102,21 @@ export async function demanderReinitialisation(
   if (error && error.code !== "over_email_send_rate_limit") {
     throw traduire(error);
   }
+}
+
+export type EtapeReinitialisation =
+  { etape: "demande"; lienRefuse: boolean } | { etape: "nouveau" };
+
+// Étape de E3 à afficher. La marque posée par le lien de l'e-mail ne suffit pas : sans session
+// (jeton expiré, marque forgée), le lien a été refusé et le Créateur refait une demande.
+export async function etapeDeReinitialisation(): Promise<EtapeReinitialisation> {
+  if (recuperationEnCours()) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) return { etape: "nouveau" };
+    terminerRecuperation();
+    return { etape: "demande", lienRefuse: true };
+  }
+  return { etape: "demande", lienRefuse: erreurDuLienRecu !== null };
 }
 
 // E3, depuis la session ouverte par le lien de l'e-mail. Sans session (lien expiré entre-temps,
