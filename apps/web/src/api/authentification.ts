@@ -2,14 +2,17 @@ import {
   type AuthError,
   isAuthApiError,
   isAuthRetryableFetchError,
+  isAuthSessionMissingError,
   isAuthWeakPasswordError,
 } from "@supabase/supabase-js";
 import type {
   EntreeConnexion,
+  EntreeDemandeReinitialisation,
   EntreeInscription,
+  EntreeNouveauMotDePasse,
   EntreeRenvoiConfirmation,
 } from "@bookopia/shared";
-import { supabase } from "../supabase";
+import { supabase, terminerRecuperation } from "../supabase";
 import { ErreurNonAuthentifie, ErreurReseau, verifier } from "./client";
 
 export type Utilisateur = {
@@ -81,7 +84,42 @@ export async function renvoyerConfirmation(entree: EntreeRenvoiConfirmation) {
   if (error) throw traduire(error);
 }
 
+// E3. Supabase Auth répond pareil que l'adresse ait un compte ou non, sauf quand il refuse un
+// second e-mail trop rapproché : ce délai n'est compté que pour un compte existant. Le refus est
+// donc tu, sinon la réponse trahirait le compte (spec du 2026-12-19). Le premier e-mail est parti.
+// L'adresse de retour est construite sur l'origine du front : Supabase Auth refuse les autres hôtes.
+export async function demanderReinitialisation(
+  entree: EntreeDemandeReinitialisation,
+) {
+  const { error } = await supabase.auth.resetPasswordForEmail(entree.email, {
+    redirectTo: new URL("/mot-de-passe", window.location.origin).href,
+  });
+  if (error && error.code !== "over_email_send_rate_limit") {
+    throw traduire(error);
+  }
+}
+
+// E3, depuis la session ouverte par le lien de l'e-mail. Sans session (lien expiré entre-temps,
+// ou session révoquée), l'écran propose une nouvelle demande.
+export async function changerMotDePasse(entree: EntreeNouveauMotDePasse) {
+  const { error } = await supabase.auth.updateUser({
+    password: entree.motDePasse,
+  });
+  if (error) {
+    if (
+      isAuthSessionMissingError(error) ||
+      error.code === "session_not_found" ||
+      error.code === "bad_jwt"
+    ) {
+      throw new ErreurNonAuthentifie();
+    }
+    throw traduire(error);
+  }
+  terminerRecuperation();
+}
+
 export async function deconnecter() {
+  terminerRecuperation();
   await supabase.auth.signOut();
 }
 

@@ -1,16 +1,29 @@
-import { AuthApiError, AuthWeakPasswordError } from "@supabase/supabase-js";
+import {
+  AuthApiError,
+  AuthSessionMissingError,
+  AuthWeakPasswordError,
+} from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  changerMotDePasse,
+  demanderReinitialisation,
   ErreurAuthentification,
   inscrire,
   renvoyerConfirmation,
 } from "./authentification";
+import { ErreurNonAuthentifie } from "./client";
 
 // Faux client Supabase : le vrai exige des variables d'environnement et un serveur.
 const supabase = vi.hoisted(() => ({
-  auth: { signUp: vi.fn(), resend: vi.fn() },
+  auth: {
+    signUp: vi.fn(),
+    resend: vi.fn(),
+    resetPasswordForEmail: vi.fn(),
+    updateUser: vi.fn(),
+  },
 }));
-vi.mock("../supabase", () => ({ supabase }));
+const terminerRecuperation = vi.hoisted(() => vi.fn());
+vi.mock("../supabase", () => ({ supabase, terminerRecuperation }));
 
 const entree = {
   email: "createur@bookopia.test",
@@ -95,5 +108,98 @@ describe("renvoyerConfirmation", () => {
     await expect(
       renvoyerConfirmation({ email: entree.email }),
     ).rejects.toMatchObject({ code: "over_email_send_rate_limit" });
+  });
+});
+
+describe("demanderReinitialisation", () => {
+  it("demande l'e-mail avec un retour sur E3, à l'adresse du front", async () => {
+    supabase.auth.resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: null,
+    });
+
+    await demanderReinitialisation({ email: entree.email });
+
+    expect(supabase.auth.resetPasswordForEmail).toHaveBeenLastCalledWith(
+      entree.email,
+      { redirectTo: "https://bookopia.test/mot-de-passe" },
+    );
+  });
+
+  it("tait le refus d'un envoi rapproché, qui trahirait l'existence du compte", async () => {
+    supabase.auth.resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: new AuthApiError(
+        "For security purposes, you can only request this after 42 seconds.",
+        429,
+        "over_email_send_rate_limit",
+      ),
+    });
+
+    await expect(
+      demanderReinitialisation({ email: entree.email }),
+    ).resolves.toBeUndefined();
+  });
+
+  it("laisse passer la limite par adresse IP, qui ne dit rien du compte", async () => {
+    supabase.auth.resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: new AuthApiError(
+        "Request rate limit reached",
+        429,
+        "over_request_rate_limit",
+      ),
+    });
+
+    await expect(
+      demanderReinitialisation({ email: entree.email }),
+    ).rejects.toMatchObject({ code: "over_request_rate_limit" });
+  });
+});
+
+describe("changerMotDePasse", () => {
+  beforeEach(() => {
+    terminerRecuperation.mockClear();
+  });
+
+  it("enregistre le mot de passe et clôt la récupération", async () => {
+    supabase.auth.updateUser.mockResolvedValue({
+      data: { user: { id: "u1" } },
+      error: null,
+    });
+
+    await changerMotDePasse({ motDePasse: "nouveau-mdp" });
+
+    expect(supabase.auth.updateUser).toHaveBeenLastCalledWith({
+      password: "nouveau-mdp",
+    });
+    expect(terminerRecuperation).toHaveBeenCalledOnce();
+  });
+
+  it("traduit un mot de passe identique à l'ancien", async () => {
+    supabase.auth.updateUser.mockResolvedValue({
+      data: { user: null },
+      error: new AuthApiError(
+        "New password should be different from the old password.",
+        422,
+        "same_password",
+      ),
+    });
+
+    await expect(
+      changerMotDePasse({ motDePasse: "ancien-mdp" }),
+    ).rejects.toMatchObject({ code: "same_password" });
+    expect(terminerRecuperation).not.toHaveBeenCalled();
+  });
+
+  it("signale une session disparue (lien expiré entre-temps)", async () => {
+    supabase.auth.updateUser.mockResolvedValue({
+      data: { user: null },
+      error: new AuthSessionMissingError(),
+    });
+
+    await expect(
+      changerMotDePasse({ motDePasse: "nouveau-mdp" }),
+    ).rejects.toBeInstanceOf(ErreurNonAuthentifie);
   });
 });
