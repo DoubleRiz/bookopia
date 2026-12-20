@@ -43,14 +43,6 @@
   text-underline-offset: 6px;
 }
 
-.lienNavigation[aria-current="page"] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--couleur-cta);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
 /* Accroche : texte à gauche, décor à droite, jamais de texte sur la forme. */
 .accroche {
   position: relative;
@@ -442,11 +434,6 @@
 
   .entete > a:last-child {
     padding-inline: 14px;
-  }
-
-  /* Le logo mène déjà à l'accueil, page courante : le lien « Accueil » laisse la place aux deux portes. */
-  .lienAccueil {
-    display: none;
   }
 
   /* Si la ligne ne suffit pas, les portes passent sous le logo, alignées à droite, sans s'étirer. */

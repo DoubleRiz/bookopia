@@ -92,21 +92,15 @@ function adresseEssai(modeleId: string, connecte: boolean) {
 }
 
 // E0 : la porte d'entrée. L'espace « Mes livres » n'est accessible qu'une fois connecté.
-// En-tête de E0. Sans session, deux portes côte à côte : se connecter, simple lien comme
-// « Accueil », et créer un compte, seul bouton de l'en-tête (le geste attendu d'un nouveau visiteur). Les libellés reprennent les titres
+// En-tête de E0. Pas de lien « Accueil » : ce serait la page courante, et le logo y mène déjà.
+// Sans session, deux portes côte à côte : se connecter, simple lien, et créer un compte, seul bouton
+// de l'en-tête (le geste attendu d'un nouveau visiteur). Les libellés reprennent les titres
 // des écrans E1 et E2, pour que le lien annonce l'écran qu'il ouvre (RGAA 6.1).
 export function EnteteAccueil({ connecte }: { connecte: boolean }) {
   return (
     <header className={styles.entete}>
       <Logo vers="/" />
       <div className={styles.espaceur} />
-      <Link
-        to="/"
-        className={[styles.lienNavigation, styles.lienAccueil].join(" ")}
-        aria-current="page"
-      >
-        Accueil
-      </Link>
       {connecte ? (
         <LienBouton vers="/livres">Mes livres</LienBouton>
       ) : (
