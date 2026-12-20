@@ -33,11 +33,9 @@ test("le Visiteur lit la déclaration d'accessibilité depuis le pied de l'accue
   }
 });
 
-// L'engagement « Accessible » de l'accueil renvoie au résultat réel de l'audit.
-test("l'engagement d'accessibilité de l'accueil mène à la déclaration", async ({
-  page,
-}) => {
-  await page.goto("/");
+// L'engagement « Accessible » renvoie au résultat réel de l'audit.
+test("l'engagement d'accessibilité mène à la déclaration", async ({ page }) => {
+  await page.goto("/nos-engagements");
   await page
     .getByRole("link", { name: "Lire la déclaration d'accessibilité" })
     .click();

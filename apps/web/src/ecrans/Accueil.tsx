@@ -83,51 +83,6 @@ const ETAPES = [
   },
 ];
 
-// Chaque phrase décrit ce que fait réellement l'application : une cible, jamais une conformité non auditée.
-const ENGAGEMENTS: {
-  reference: string;
-  titre: string;
-  points: string[];
-  lien?: { vers: string; texte: string };
-  teinte: string | undefined;
-}[] = [
-  {
-    reference: "RGAA · WCAG 2.2 AA",
-    titre: "Accessible",
-    points: [
-      "Contrastes vérifiés pour tous les textes.",
-      "Tout ce qui se fait à la souris se fait aussi au clavier.",
-      "Les animations s'arrêtent si votre système le demande.",
-    ],
-    // La référence est une cible : la déclaration donne le résultat réel de l'audit (BK-131).
-    lien: {
-      vers: "/accessibilite",
-      texte: "Lire la déclaration d'accessibilité",
-    },
-    teinte: styles.ciel,
-  },
-  {
-    reference: "RGPD",
-    titre: "Vos photos restent les vôtres",
-    points: [
-      "Aucun traceur publicitaire, aucune mesure d'audience.",
-      "Vos photos sont réencodées dans votre navigateur : le lieu de prise de vue et les autres métadonnées ne sont jamais envoyés.",
-      "Vos livres ne sont visibles que par vous.",
-    ],
-    teinte: styles.beurre,
-  },
-  {
-    reference: "Éco-conception",
-    titre: "Juste ce qu'il faut",
-    points: [
-      "Chaque photo est réduite à la taille utile pour l'impression avant l'envoi.",
-      "Le PDF se fabrique sur votre machine, sans serveur de rendu.",
-      "L'éditeur de texte ne se charge que quand vous écrivez.",
-    ],
-    teinte: styles.menthe,
-  },
-];
-
 // Le modèle choisi survit à l'inscription : S1 s'ouvre ensuite avec lui déjà sélectionné.
 function adresseEssai(modeleId: string, connecte: boolean) {
   const creation = `/livres/nouveau?modele=${modeleId}`;
@@ -137,21 +92,15 @@ function adresseEssai(modeleId: string, connecte: boolean) {
 }
 
 // E0 : la porte d'entrée. L'espace « Mes livres » n'est accessible qu'une fois connecté.
-// En-tête de E0. Sans session, deux portes côte à côte : se connecter, simple lien comme
-// « Accueil », et créer un compte, seul bouton de l'en-tête (le geste attendu d'un nouveau visiteur). Les libellés reprennent les titres
+// En-tête de E0. Pas de lien « Accueil » : ce serait la page courante, et le logo y mène déjà.
+// Sans session, deux portes côte à côte : se connecter, simple lien, et créer un compte, seul bouton
+// de l'en-tête (le geste attendu d'un nouveau visiteur). Les libellés reprennent les titres
 // des écrans E1 et E2, pour que le lien annonce l'écran qu'il ouvre (RGAA 6.1).
 export function EnteteAccueil({ connecte }: { connecte: boolean }) {
   return (
     <header className={styles.entete}>
       <Logo vers="/" />
       <div className={styles.espaceur} />
-      <Link
-        to="/"
-        className={[styles.lienNavigation, styles.lienAccueil].join(" ")}
-        aria-current="page"
-      >
-        Accueil
-      </Link>
       {connecte ? (
         <LienBouton vers="/livres">Mes livres</LienBouton>
       ) : (
@@ -301,39 +250,6 @@ export function Accueil() {
               })}
             </ul>
           )}
-        </section>
-
-        <section
-          className={styles.engagements}
-          aria-labelledby="titre-engagements"
-        >
-          <h2 id="titre-engagements" className={styles.titreCatalogue}>
-            Nos engagements
-          </h2>
-          <ul className={styles.grilleEngagements}>
-            {ENGAGEMENTS.map((engagement) => (
-              <li
-                key={engagement.reference}
-                className={[styles.engagement, engagement.teinte].join(" ")}
-              >
-                <span className={styles.reference}>{engagement.reference}</span>
-                <h3 className={styles.titreEtape}>{engagement.titre}</h3>
-                <ul className={styles.points}>
-                  {engagement.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-                {engagement.lien && (
-                  <Link
-                    to={engagement.lien.vers}
-                    className={styles.lienEngagement}
-                  >
-                    {engagement.lien.texte}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
         </section>
       </main>
 

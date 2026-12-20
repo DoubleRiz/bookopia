@@ -38,6 +38,7 @@ import {
   NouveauLivre,
 } from "./ecrans/NouveauLivre";
 import { MentionsLegales } from "./ecrans/MentionsLegales";
+import { NosEngagements } from "./ecrans/NosEngagements";
 import { PolitiqueConfidentialite } from "./ecrans/PolitiqueConfidentialite";
 import { PlanDuSite } from "./ecrans/PlanDuSite";
 import { type AvecSurcouche, useFocusDePage } from "./ecrans/focusDePage";
@@ -227,6 +228,11 @@ export const routeur = createBrowserRouter([
         path: "/mentions-legales",
         handle: { titre: "Mentions légales" } satisfies AvecTitre,
         Component: MentionsLegales,
+      },
+      {
+        path: "/nos-engagements",
+        handle: { titre: "Nos engagements" } satisfies AvecTitre,
+        Component: NosEngagements,
       },
       {
         path: "/politique-de-confidentialite",
