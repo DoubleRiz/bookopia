@@ -9,7 +9,8 @@ it("mène aux mentions légales par une navigation nommée", () => {
       <PiedDePage />
     </MemoryRouter>,
   );
-  expect(html).toContain('aria-label="Informations sur le site"');
+  expect(html).toContain('aria-labelledby="pied-informations"');
+  expect(html).toContain('id="pied-informations"');
   expect(html).toContain('href="/mentions-legales"');
   expect(html).toContain("Mentions légales");
 });
@@ -34,4 +35,14 @@ it("mène au plan du site", () => {
   );
   expect(html).toContain('href="/plan-du-site"');
   expect(html).toContain("Plan du site");
+});
+
+it("mène à la page des engagements", () => {
+  const html = renderToStaticMarkup(
+    <MemoryRouter>
+      <PiedDePage />
+    </MemoryRouter>,
+  );
+  expect(html).toContain('href="/nos-engagements"');
+  expect(html).toContain("Nos engagements");
 });

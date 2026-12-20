@@ -18,6 +18,7 @@ describe("PlanDuSite", () => {
     "/livres",
     "/livres/nouveau",
     "/compte",
+    "/nos-engagements",
     "/mentions-legales",
     "/politique-de-confidentialite",
     "/accessibilite",
