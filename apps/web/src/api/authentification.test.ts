@@ -22,6 +22,7 @@ const supabase = vi.hoisted(() => ({
     resetPasswordForEmail: vi.fn(),
     updateUser: vi.fn(),
     getSession: vi.fn(),
+    signOut: vi.fn(),
   },
 }));
 // État du lien de l'e-mail, posé par supabase.ts au chargement de la page.
@@ -34,9 +35,7 @@ vi.mock("../supabase", () => ({
   supabase,
   terminerRecuperation,
   recuperationEnCours: () => lien.recuperation,
-  get erreurDuLienRecu() {
-    return lien.erreur;
-  },
+  lireErreurDuLien: () => lien.erreur,
 }));
 
 const entree = {
@@ -174,6 +173,8 @@ describe("demanderReinitialisation", () => {
 describe("changerMotDePasse", () => {
   beforeEach(() => {
     terminerRecuperation.mockClear();
+    supabase.auth.signOut.mockReset();
+    supabase.auth.signOut.mockResolvedValue({ error: null });
   });
 
   it("enregistre le mot de passe et clôt la récupération", async () => {
@@ -216,6 +217,24 @@ describe("changerMotDePasse", () => {
       changerMotDePasse({ motDePasse: "nouveau-mdp" }),
     ).rejects.toBeInstanceOf(ErreurNonAuthentifie);
   });
+
+  // supabase-js garde la session locale après ce refus : sans signOut, E3 reproposerait le
+  // formulaire en boucle. La marque reste, pour que le loader annonce le lien refusé.
+  it.each(["session_not_found", "bad_jwt", "reauthentication_needed"])(
+    "ferme la session locale que le serveur refuse (%s)",
+    async (code) => {
+      supabase.auth.updateUser.mockResolvedValue({
+        data: { user: null },
+        error: new AuthApiError("Session refusée", 403, code),
+      });
+
+      await expect(
+        changerMotDePasse({ motDePasse: "nouveau-mdp" }),
+      ).rejects.toBeInstanceOf(ErreurNonAuthentifie);
+      expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+      expect(terminerRecuperation).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("etapeDeReinitialisation", () => {
@@ -260,7 +279,9 @@ describe("etapeDeReinitialisation", () => {
     });
   });
 
-  it("affiche la demande sans alerte par défaut, même avec une session ordinaire", async () => {
+  it("affiche la demande sans alerte hors du retour d'un lien, sans lire la session", async () => {
+    supabase.auth.getSession.mockClear();
+
     await expect(etapeDeReinitialisation()).resolves.toEqual({
       etape: "demande",
       lienRefuse: false,

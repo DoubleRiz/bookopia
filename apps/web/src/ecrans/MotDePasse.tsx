@@ -58,7 +58,7 @@ export async function actionMotDePasse({
     try {
       await changerMotDePasse(entree.data);
     } catch (erreur) {
-      // Session disparue depuis l'ouverture du lien : le loader, relancé, affiche « lien refusé ».
+      // Session du lien refusée et fermée : le loader, relancé, affiche « lien refusé ».
       if (erreur instanceof ErreurNonAuthentifie) {
         return redirect("/mot-de-passe");
       }
