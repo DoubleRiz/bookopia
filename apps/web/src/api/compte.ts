@@ -1,5 +1,5 @@
 import type { EntreeModifierNomAffichage } from "@bookopia/shared";
-import { supabase } from "../supabase";
+import { supabase, terminerRecuperation } from "../supabase";
 import { ErreurBase, ErreurNonAuthentifie, verifier } from "./client";
 import { cheminsSousDossier, enLots, type EntreeDossier } from "./dossiers";
 
@@ -99,6 +99,8 @@ export async function supprimerCompte() {
   verifier(await supabase.rpc("supprimer_mon_compte"));
   // Le compte n'existe plus : la purge de la prochaine session repartira de zéro.
   purgeLancee = false;
+  // Une récupération de mot de passe en cours dans l'onglet n'a plus d'objet.
+  terminerRecuperation();
   // Seule la session du navigateur est à effacer. Un échec ici ne change rien au résultat :
   // le compte est supprimé, la modale ne doit pas annoncer le contraire.
   try {

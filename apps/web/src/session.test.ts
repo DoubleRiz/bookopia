@@ -17,6 +17,18 @@ describe("erreurDeFormulaire", () => {
   });
 });
 
+describe("erreurDeFormulaire, nouveau mot de passe", () => {
+  it("demande un mot de passe différent de l'ancien", () => {
+    expect(
+      erreurDeFormulaire(new ErreurAuthentification("same_password")),
+    ).toEqual({
+      champs: {
+        motDePasse: ["Choisissez un mot de passe différent de l'ancien"],
+      },
+    });
+  });
+});
+
 describe("erreurDeFormulaire, confirmation d'e-mail", () => {
   it("explique qu'une adresse doit être confirmée avant la connexion", () => {
     expect(

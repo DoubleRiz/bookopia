@@ -17,7 +17,8 @@ const supabase = {
   from: vi.fn(() => requete),
   rpc: vi.fn(),
 };
-vi.mock("../supabase", () => ({ supabase }));
+const terminerRecuperation = vi.fn();
+vi.mock("../supabase", () => ({ supabase, terminerRecuperation }));
 
 const UTILISATEUR = "u1";
 const fichier = (nom: string) => ({ name: nom, id: `id-${nom}` });
@@ -89,6 +90,13 @@ describe("supprimerCompte", () => {
       "rpc",
     ]);
     expect(supabase.rpc).toHaveBeenCalledWith("supprimer_mon_compte");
+  });
+
+  it("clôt une récupération de mot de passe en cours dans l'onglet", async () => {
+    const { supprimerCompte } = await charger();
+    stockage.list.mockResolvedValue({ data: [], error: null });
+    await supprimerCompte();
+    expect(terminerRecuperation).toHaveBeenCalledOnce();
   });
 
   it("s'arrête sans supprimer le compte si un fichier résiste", async () => {
