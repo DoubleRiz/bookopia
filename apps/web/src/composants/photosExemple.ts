@@ -7,7 +7,7 @@ import gondole from "../assets/exemples/gondole.webp";
 import paris from "../assets/exemples/paris.webp";
 import rome from "../assets/exemples/rome.webp";
 import venise from "../assets/exemples/venise.webp";
-import type { PhotoExemple } from "./apercuModele";
+import type { PhotoExemple } from "./donneesApercuModele";
 
 // Les photos qui remplissent les aperçus de modèle, servies avec l'application.
 // Dimensions réelles des fichiers : l'aperçu les recadre comme le ferait l'éditeur.

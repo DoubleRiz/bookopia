@@ -1,6 +1,6 @@
 import type { DefinitionGabarit } from "@bookopia/shared";
 import { describe, expect, it } from "vitest";
-import { doublesPagesDApercu, type PhotoExemple } from "./apercuModele";
+import { doublesPagesDApercu, type PhotoExemple } from "./donneesApercuModele";
 
 const COUVERTURE: DefinitionGabarit = [
   { indice: 0, nature: "photo", x: 210, y: 0, largeur: 210, hauteur: 150 },
