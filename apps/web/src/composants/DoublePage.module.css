@@ -106,25 +106,11 @@
   stroke: var(--couleur-pastille-erreur);
 }
 
+/* Mini-badge du design system : attention entre 150 et 300 DPI, erreur en dessous. */
 .pastille {
   position: absolute;
   transform: translateY(-100%);
-  padding: 2px var(--espace-2);
-  border-radius: var(--rayon-pill);
-  font-size: var(--taille-label);
-  font-weight: 700;
-  white-space: nowrap;
   pointer-events: none;
-}
-
-.pastille.moyen {
-  background: var(--couleur-beurre);
-  color: var(--couleur-beurre-encre);
-}
-
-.pastille.faible {
-  background: var(--couleur-rose);
-  color: var(--couleur-rose-encre);
 }
 
 /* Les poignées d'un cadre texte sélectionné : un carré de taille fixe à l'écran. */

@@ -40,7 +40,7 @@
   aspect-ratio: 1;
   margin-bottom: var(--espace-1);
   border: 2px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--rayon-champ);
 }
 
 /* Le dessin d'une double page : sa forme, 2 pour 1, sur le fond de la surcouche. */

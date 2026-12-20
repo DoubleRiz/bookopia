@@ -12,6 +12,7 @@ import { ErreurNonAuthentifie, ErreurReseau } from "../api/client";
 import { lireEmpreintes, listerCadresPhoto } from "../api/photos";
 import { Bouton } from "../composants/Bouton";
 import { Modale } from "../composants/Modale";
+import { Progression } from "../composants/Progression";
 import { envoyeur } from "../import/envoyer";
 import { filtrer, type Refus, TYPES_ACCEPTES } from "../import/filtrer";
 import { oublierJeton } from "../import/google/connexion";
@@ -281,11 +282,10 @@ export function ImportPhotos() {
           <p className={styles.etape} aria-live="polite">
             Envoi {phase.avancement.traites} sur {phase.avancement.total}
           </p>
-          <progress
-            className={styles.progression}
+          <Progression
             max={phase.avancement.total}
-            value={phase.avancement.traites}
-            aria-label="Avancement de l'import"
+            valeur={phase.avancement.traites}
+            libelle="Avancement de l'import"
           />
           <p className={styles.note}>
             Gardez cette page ouverte : les photos sont préparées par votre

@@ -4,9 +4,29 @@
   align-items: center;
   gap: var(--espace-3);
   padding: var(--espace-12) var(--espace-6);
+  border: 1.5px dashed var(--couleur-bordure);
   border-radius: var(--rayon-carte);
   background: var(--couleur-lavande-pale);
   text-align: center;
+}
+
+.forme {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--couleur-lavande);
+}
+
+.forme::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--couleur-corail);
 }
 
 .texte {

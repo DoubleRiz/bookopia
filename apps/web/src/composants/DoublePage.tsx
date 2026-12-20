@@ -30,6 +30,7 @@ import {
 } from "../editeur/geometrieCadre";
 import { familleCss } from "../polices";
 import { Poignees, useGestesCadre, useMmParPixel } from "./CadreMobile";
+import { Badge } from "./Badge";
 import styles from "./DoublePage.module.css";
 
 // Type du glisser-déposer d'une photo de la réserve : la donnée transportée est son identifiant.
@@ -173,8 +174,10 @@ function avertissementDe(
 // lisible quelle que soit l'échelle de la double page.
 function Pastille({ emplacement, niveau, libelle, detail }: Avertissement) {
   return (
-    <span
-      className={[styles.pastille, styles[niveau]].join(" ")}
+    <Badge
+      tonalite={niveau === "faible" ? "erreur" : "attention"}
+      mini
+      className={styles.pastille}
       style={{
         left: `${((emplacement.x + 2) / LARGEUR_DOUBLE_PAGE_MM) * 100}%`,
         top: `${((emplacement.y + emplacement.hauteur - 2) / HAUTEUR_DOUBLE_PAGE_MM) * 100}%`,
@@ -182,7 +185,7 @@ function Pastille({ emplacement, niveau, libelle, detail }: Avertissement) {
       title={detail}
     >
       {libelle}
-    </span>
+    </Badge>
   );
 }
 
