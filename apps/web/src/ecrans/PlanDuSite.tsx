@@ -27,6 +27,9 @@ export function PlanDuSite() {
             <Link to="/inscription">Créer un compte</Link>
           </li>
           <li>
+            <Link to="/mot-de-passe">Mot de passe oublié</Link>
+          </li>
+          <li>
             <Link to="/livres">Mes livres</Link>
             <ul>
               <li>

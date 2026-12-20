@@ -51,10 +51,11 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: 3.2.0
-      # Seuls la base, l'auth, l'API REST et le stockage servent aux tests : on écarte le reste
-      # pour démarrer plus vite. start applique les migrations puis le seed.
+      # Seuls la base, l'auth, l'API REST, le stockage et la boîte de test des e-mails (Mailpit,
+      # lue par e2e/mot-de-passe.spec.ts) servent aux tests : on écarte le reste pour démarrer
+      # plus vite. start applique les migrations puis le seed.
       - name: Démarrer Supabase
-        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,realtime,postgres-meta
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
 
       - name: Tests pgTAP (RLS et fonctions SQL)
         run: supabase test db

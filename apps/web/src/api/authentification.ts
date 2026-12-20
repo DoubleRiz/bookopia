@@ -2,14 +2,22 @@ import {
   type AuthError,
   isAuthApiError,
   isAuthRetryableFetchError,
+  isAuthSessionMissingError,
   isAuthWeakPasswordError,
 } from "@supabase/supabase-js";
 import type {
   EntreeConnexion,
+  EntreeDemandeReinitialisation,
   EntreeInscription,
+  EntreeNouveauMotDePasse,
   EntreeRenvoiConfirmation,
 } from "@bookopia/shared";
-import { supabase } from "../supabase";
+import {
+  lireErreurDuLien,
+  recuperationEnCours,
+  supabase,
+  terminerRecuperation,
+} from "../supabase";
 import { ErreurNonAuthentifie, ErreurReseau, verifier } from "./client";
 
 export type Utilisateur = {
@@ -81,7 +89,68 @@ export async function renvoyerConfirmation(entree: EntreeRenvoiConfirmation) {
   if (error) throw traduire(error);
 }
 
+// E3. Supabase Auth répond pareil que l'adresse ait un compte ou non, sauf quand il refuse un
+// second e-mail trop rapproché : ce délai n'est compté que pour un compte existant. Le refus est
+// donc tu, sinon la réponse trahirait le compte (spec du 2026-12-19). Le même code sert au quota
+// d'e-mails de tout le projet : rien ne part alors, et le message de E3 invite à réessayer plus tard.
+// L'adresse de retour est construite sur l'origine du front : Supabase Auth refuse les autres hôtes.
+export async function demanderReinitialisation(
+  entree: EntreeDemandeReinitialisation,
+) {
+  const { error } = await supabase.auth.resetPasswordForEmail(entree.email, {
+    redirectTo: new URL("/mot-de-passe", window.location.origin).href,
+  });
+  if (error && error.code !== "over_email_send_rate_limit") {
+    throw traduire(error);
+  }
+}
+
+export type EtapeReinitialisation =
+  { etape: "demande"; lienRefuse: boolean } | { etape: "nouveau" };
+
+// Étape de E3 à afficher. La marque posée par le lien de l'e-mail ne suffit pas : sans session
+// (jeton refusé, session fermée depuis), le Créateur refait une demande.
+export async function etapeDeReinitialisation(): Promise<EtapeReinitialisation> {
+  if (recuperationEnCours()) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) return { etape: "nouveau" };
+    terminerRecuperation();
+    return { etape: "demande", lienRefuse: true };
+  }
+  return { etape: "demande", lienRefuse: lireErreurDuLien() !== null };
+}
+
+// Refus qui rendent la session du lien inutilisable pour changer le mot de passe : session
+// absente, supprimée par le serveur (changement fait ailleurs), jeton invalide, ou session trop
+// ancienne pour secure_password_change.
+function sessionDuLienRefusee(erreur: AuthError): boolean {
+  return (
+    isAuthSessionMissingError(erreur) ||
+    erreur.code === "session_not_found" ||
+    erreur.code === "bad_jwt" ||
+    erreur.code === "reauthentication_needed"
+  );
+}
+
+// E3, depuis la session ouverte par le lien de l'e-mail. Si le serveur la refuse, supabase-js la
+// garde : elle est fermée ici, sans quoi le loader reproposerait le même formulaire. La marque reste,
+// et le loader, sans session, affiche la demande avec « lien refusé ».
+export async function changerMotDePasse(entree: EntreeNouveauMotDePasse) {
+  const { error } = await supabase.auth.updateUser({
+    password: entree.motDePasse,
+  });
+  if (error) {
+    if (sessionDuLienRefusee(error)) {
+      await supabase.auth.signOut({ scope: "local" });
+      throw new ErreurNonAuthentifie();
+    }
+    throw traduire(error);
+  }
+  terminerRecuperation();
+}
+
 export async function deconnecter() {
+  terminerRecuperation();
   await supabase.auth.signOut();
 }
 
