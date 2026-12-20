@@ -20,7 +20,10 @@ import {
 import { ErreurBase } from "../api/client";
 import { creerProjet } from "../api/projets";
 import { ApercuModele } from "../composants/ApercuModele";
-import { doublesPagesDApercu, photosParId } from "../composants/apercuModele";
+import {
+  doublesPagesDApercu,
+  photosParId,
+} from "../composants/donneesApercuModele";
 import { Bouton } from "../composants/Bouton";
 import {
   CatalogueModeles,
