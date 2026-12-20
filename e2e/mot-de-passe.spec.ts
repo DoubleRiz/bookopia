@@ -10,7 +10,7 @@ const adresse = () =>
   `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@bookopia.test`;
 
 const reponseIdentique = (email: string) =>
-  `Si un compte existe pour ${email}, un e-mail vient de partir. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe.`;
+  `Si un compte existe pour ${email}, un e-mail va partir. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe. Rien reçu d'ici quelques minutes ? Réessayez plus tard.`;
 
 // Lien du dernier e-mail reçu par cette adresse. L'envoi est asynchrone : on attend qu'il arrive.
 async function lienRecu(email: string): Promise<string> {

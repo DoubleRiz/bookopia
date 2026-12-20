@@ -121,7 +121,7 @@ function Demande({ lienRefuse }: { lienRefuse: boolean }) {
           className={envoye ? styles.confirmationGlobale : undefined}
         >
           {envoye &&
-            `Si un compte existe pour ${envoye}, un e-mail vient de partir. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe.`}
+            `Si un compte existe pour ${envoye}, un e-mail va partir. Ouvrez le lien qu'il contient pour choisir un nouveau mot de passe. Rien reçu d'ici quelques minutes ? Réessayez plus tard.`}
         </p>
         <Bouton type="submit" taille="grand" enCours={enCours}>
           Recevoir un lien
