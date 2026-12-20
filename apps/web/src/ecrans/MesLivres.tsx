@@ -18,6 +18,7 @@ import {
   renommerProjet,
   supprimerProjet,
 } from "../api/projets";
+import { Badge } from "../composants/Badge";
 import { Bouton } from "../composants/Bouton";
 import { Champ } from "../composants/Champ";
 import { EtatVide } from "../composants/EtatVide";
@@ -101,10 +102,10 @@ function LigneLivre({
           <Link to={`/livre/${projet.id}`} className={styles.nomLivre}>
             {projet.titre}
           </Link>
-          {/* L'intention du Créateur, en contour : le badge plein est réservé à l'avancement calculé. */}
-          <span className={styles.intention}>
+          {/* L'état stocké du livre (design system §6) : brouillon en neutre, terminé en final. */}
+          <Badge tonalite={projet.brouillon ? "neutre" : "final"}>
             {projet.brouillon ? "Brouillon" : "Terminé"}
-          </span>
+          </Badge>
         </div>
         <span className={styles.meta}>
           Modifié le {FORMAT_DATE.format(new Date(projet.modifie_le))}

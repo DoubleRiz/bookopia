@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { Badge } from "../composants/Badge";
 import { Bouton } from "../composants/Bouton";
 import { TYPE_GLISSER_PHOTO } from "../composants/DoublePage";
 import { EtatVide } from "../composants/EtatVide";
@@ -162,9 +163,14 @@ export function Reserve({
                     )}
                   </Glissable>
                   {posee && (
-                    <span className={styles.badgePosee} aria-hidden="true">
+                    <Badge
+                      tonalite="inactif"
+                      mini
+                      className={styles.badgePosee}
+                      aria-hidden="true"
+                    >
                       Déjà posée
-                    </span>
+                    </Badge>
                   )}
                   <button
                     type="button"

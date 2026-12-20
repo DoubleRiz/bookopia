@@ -86,16 +86,6 @@
   text-decoration: underline;
 }
 
-.intention {
-  padding: 5px 9px;
-  border: 1px solid var(--couleur-bordure);
-  border-radius: var(--rayon-pill);
-  color: var(--couleur-texte-secondaire);
-  font-size: var(--taille-label);
-  font-weight: 700;
-  line-height: 1;
-}
-
 .meta {
   color: var(--couleur-texte-secondaire);
   font-size: 13.5px;

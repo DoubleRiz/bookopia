@@ -538,16 +538,11 @@
   opacity: 0.45;
 }
 
+/* Mini-badge « inactif » du design system, coin bas-gauche de la vignette. */
 .badgePosee {
   position: absolute;
-  bottom: var(--espace-1);
-  left: var(--espace-1);
-  padding: 2px var(--espace-2);
-  border-radius: var(--rayon-pill);
-  background: var(--couleur-fond);
-  color: var(--couleur-texte-secondaire);
-  font-size: var(--taille-label);
-  font-weight: 700;
+  bottom: 6px;
+  left: 6px;
   pointer-events: none;
 }
 
@@ -705,7 +700,7 @@
   width: 100%;
   min-height: 44px;
   padding: var(--espace-3);
-  border: 2px solid var(--couleur-bordure);
+  border: 1px solid var(--couleur-lavande);
   border-radius: var(--rayon-champ);
   background: var(--couleur-fond);
   color: var(--couleur-encre);
@@ -714,8 +709,10 @@
   cursor: pointer;
 }
 
+/* Tuile sélectionnable du design system (§7) : survol bleu ciel. */
 .carteGabarit:hover:not(:disabled) {
-  border-color: var(--couleur-cta);
+  border-color: var(--couleur-ciel);
+  background: var(--couleur-ciel-pale);
 }
 
 .carteGabarit:focus-visible {
@@ -723,9 +720,11 @@
   box-shadow: var(--anneau-focus);
 }
 
+/* Sélectionnée : contour 2 px lavande soutenu, sans changer la taille de la tuile. */
 .carteGabarit:disabled {
   border-color: var(--couleur-cta);
   background: var(--couleur-lavande-pale);
+  box-shadow: inset 0 0 0 1px var(--couleur-cta);
   cursor: default;
 }
 
