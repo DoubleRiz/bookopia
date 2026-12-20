@@ -3,8 +3,10 @@ import { Logo } from "./Logo";
 import styles from "./PiedDePage.module.css";
 
 // Pied des écrans publics et des écrans du Créateur hors plein cadre. Deux colonnes de liens :
-// le produit, puis les pages d'information que la loi demande d'atteindre depuis le site,
-// avec le plan du site (RGAA 12.1). Chaque colonne est une navigation nommée par son titre.
+// le site (engagements, plan du site, RGAA 12.1), puis les pages d'information que la loi
+// demande d'atteindre depuis le site. Chaque colonne est une navigation nommée par son titre.
+// Pas de lien « Accueil » : le logo y mène déjà. Pas de « Mes livres » non plus : le pied ne
+// connaît pas la session, et le Visiteur tomberait sur la connexion.
 // Le lien d'accessibilité porte l'état de conformité, comme le demande le RGAA :
 // il change avec la déclaration.
 export function PiedDePage() {
@@ -18,24 +20,19 @@ export function PiedDePage() {
           </p>
         </div>
 
-        <nav aria-labelledby="pied-bookopia">
-          <h2 id="pied-bookopia" className={styles.titreColonne}>
-            Bookopia
+        <nav aria-labelledby="pied-site">
+          <h2 id="pied-site" className={styles.titreColonne}>
+            Le site
           </h2>
           <ul className={styles.liens}>
             <li>
-              <Link to="/" className={styles.lien}>
-                Accueil
-              </Link>
-            </li>
-            <li>
-              <Link to="/livres" className={styles.lien}>
-                Mes livres
-              </Link>
-            </li>
-            <li>
               <Link to="/nos-engagements" className={styles.lien}>
                 Nos engagements
+              </Link>
+            </li>
+            <li>
+              <Link to="/plan-du-site" className={styles.lien}>
+                Plan du site
               </Link>
             </li>
           </ul>
@@ -61,16 +58,12 @@ export function PiedDePage() {
                 Accessibilité : partiellement conforme
               </Link>
             </li>
-            <li>
-              <Link to="/plan-du-site" className={styles.lien}>
-                Plan du site
-              </Link>
-            </li>
           </ul>
         </nav>
       </div>
 
-      <p className={styles.copyright}>© 2026 Bookopia</p>
+      {/* L'année courante : une année écrite en dur se périme au 1er janvier. */}
+      <p className={styles.copyright}>© {new Date().getFullYear()} Bookopia</p>
     </footer>
   );
 }

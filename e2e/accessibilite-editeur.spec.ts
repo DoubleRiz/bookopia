@@ -87,7 +87,7 @@ test("12.1 : Mes livres mène au plan du site", async ({ page }) => {
   await expect(page).toHaveURL(/\/livres$/);
 
   await page
-    .getByRole("navigation", { name: "Informations sur le site" })
+    .getByRole("navigation", { name: "Le site" })
     .getByRole("link", { name: "Plan du site" })
     .click();
   await expect(

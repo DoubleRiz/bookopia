@@ -46,3 +46,23 @@ it("mène à la page des engagements", () => {
   expect(html).toContain('href="/nos-engagements"');
   expect(html).toContain("Nos engagements");
 });
+
+// Le logo mène déjà à l'accueil, et « Mes livres » mènerait le Visiteur à la connexion.
+it("ne duplique pas le logo par un lien « Accueil » et ne propose pas « Mes livres »", () => {
+  const html = renderToStaticMarkup(
+    <MemoryRouter>
+      <PiedDePage />
+    </MemoryRouter>,
+  );
+  expect(html).not.toContain(">Accueil<");
+  expect(html).not.toContain('href="/livres"');
+});
+
+it("affiche l'année courante", () => {
+  const html = renderToStaticMarkup(
+    <MemoryRouter>
+      <PiedDePage />
+    </MemoryRouter>,
+  );
+  expect(html).toContain(`© ${new Date().getFullYear()} Bookopia`);
+});

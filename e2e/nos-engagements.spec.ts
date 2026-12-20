@@ -10,7 +10,7 @@ test("le Visiteur lit les engagements depuis le pied de l'accueil", async ({
   ).toHaveCount(0);
 
   await page
-    .getByRole("navigation", { name: "Bookopia" })
+    .getByRole("navigation", { name: "Le site" })
     .getByRole("link", { name: "Nos engagements" })
     .click();
 
