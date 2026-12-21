@@ -87,8 +87,7 @@ erDiagram
     theme {
         uuid id PK
         text nom
-        text police_titre
-        text police_texte
+        jsonb typographie
         jsonb palette
         jsonb bordure_cadre
         boolean actif
