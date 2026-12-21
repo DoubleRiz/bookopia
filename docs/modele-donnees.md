@@ -44,7 +44,6 @@ erDiagram
         int largeur_px
         int hauteur_px
         timestamptz prise_le
-        source_photo source_type
         timestamptz cree_le
     }
     export {
@@ -91,9 +90,7 @@ erDiagram
         text police_titre
         text police_texte
         jsonb palette
-        float rayon_angles
         jsonb bordure_cadre
-        float marge_interieure
         boolean actif
     }
     modele_livre {
@@ -104,7 +101,6 @@ erDiagram
         uuid gabarit_quatrieme_id FK
         text famille
         int nombre_doubles_pages_depart
-        text cle_apercu
         boolean actif
     }
 ```
@@ -254,7 +250,7 @@ La valeur ne peut pas mentir : sur `double_page` et `emplacement`, seules les fo
 | Texte d'un cadre valide | `CHECK` : `contenu_texte_valide(contenu_texte)` |
 | Photo posée du même projet | Clé étrangère `(projet_id, photo_id)` → `photo (projet_id, id)`, `ON DELETE SET NULL (photo_id)` |
 
-Les énumérés (`role_double_page`, `nature_emplacement`, `source_photo`, `format_vignette`) sont des types PostgreSQL. Les clés étrangères sont en `ON DELETE CASCADE`, sauf mention contraire.
+Les énumérés (`role_double_page`, `nature_emplacement`, `format_vignette`) sont des types PostgreSQL. Les clés étrangères sont en `ON DELETE CASCADE`, sauf mention contraire.
 
 ### Droits par colonne
 
