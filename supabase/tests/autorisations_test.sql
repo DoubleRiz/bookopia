@@ -2,7 +2,7 @@
 -- Chacun ne voit et ne modifie que ses livres ; le navigateur n'écrit que ce qui lui est accordé.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(43);
 
 -- ---------------------------------------------------------------------------
 -- Mise en place, en superutilisateur
@@ -66,6 +66,13 @@ select is(
   (select count(*) from public.utilisateur),
   1::bigint,
   'Alice ne voit que sa ligne utilisateur'
+);
+
+-- Le catalogue est partagé : sans cette lecture, NouveauLivre et l'éditeur n'ont aucun gabarit à proposer.
+select is(
+  (select count(*) from public.modele_gabarit where modele_livre_id = '00000000-0000-4000-d000-000000000001'),
+  6::bigint,
+  'Le Créateur connecté lit les gabarits des modèles'
 );
 
 select is(

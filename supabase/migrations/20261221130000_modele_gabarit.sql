@@ -56,7 +56,7 @@ create policy "Un créateur voit les gabarits des modèles"
 -- ---------------------------------------------------------------------------
 
 -- Le modèle est copié dans le projet : le modifier ensuite n'affecte aucun livre existant.
--- Couverture et 4e : celles que propose le modèle, une de chaque, sinon le modèle est refusé.
+-- Couverture et 4e : les actives que propose le modèle, une de chaque, sinon le modèle est refusé.
 -- Les gabarits des intérieures sont choisis par le moteur de gabarits du front ;
 -- la fonction vérifie leur nombre, leur rôle et qu'ils sont proposés par le modèle,
 -- puis crée tout d'un coup. Un projet sans couverture ni 4e n'existe jamais.
@@ -98,11 +98,13 @@ begin
   end if;
 
   -- Aucune ligne, donc null, quand le modèle en propose zéro ou plusieurs.
+  -- Seuls les actifs comptent : on remplace une couverture en désactivant l'ancienne.
   select (array_agg(gabarit.id))[1] into v_couverture_id
   from public.modele_gabarit
   join public.gabarit on gabarit.id = modele_gabarit.gabarit_id
   where modele_gabarit.modele_livre_id = v_modele.id
     and gabarit.role = 'couverture'
+    and gabarit.actif
   having count(*) = 1;
 
   select (array_agg(gabarit.id))[1] into v_quatrieme_id
@@ -110,6 +112,7 @@ begin
   join public.gabarit on gabarit.id = modele_gabarit.gabarit_id
   where modele_gabarit.modele_livre_id = v_modele.id
     and gabarit.role = 'quatrieme'
+    and gabarit.actif
   having count(*) = 1;
 
   if v_couverture_id is null or v_quatrieme_id is null then

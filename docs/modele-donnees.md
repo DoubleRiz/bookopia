@@ -161,7 +161,7 @@ Un cadre de `definition` : `{ indice, x, y, largeur, hauteur, nature: "photo" | 
 
 Le moteur de gabarits ne choisit que parmi les intérieurs actifs que propose le modèle du livre (`modele_gabarit`). Le `role` d'un gabarit dit aussi ce qu'il est pour un modèle : sa couverture, sa 4e ou l'un de ses intérieurs. Le choix manuel d'un gabarit, lui, accepte tout intérieur actif.
 
-**Un gabarit ne contient que de la géométrie.** Couleurs, polices, bordures et coins arrondis relèvent du thème.
+**Un gabarit ne contient que de la géométrie.** Couleurs, polices et bordures relèvent du thème.
 
 Un gabarit mal formé échoue bruyamment : Zod le rejette à la lecture côté front, et `creer_double_page` échoue sur un cadre incomplet grâce aux contraintes d'`emplacement`.
 

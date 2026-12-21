@@ -1,7 +1,7 @@
 -- Fonctions métier : création d'un projet, ordre des intérieures, automatismes.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(47);
+select plan(48);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values ('aaaaaaaa-0000-4000-8000-000000000001', 'alice@exemple.fr', '{"nom_affichage": "Alice"}');
@@ -83,6 +83,31 @@ select throws_ok(
 );
 
 select is((select count(*) from public.projet), 0::bigint, 'Aucun projet n''a été écrit par les appels refusés');
+
+-- Une couverture désactivée ne compte pas : on remplace une couverture en désactivant l'ancienne.
+-- Le projet créé est annulé, la suite part d'une base sans projet.
+reset role;
+delete from public.modele_gabarit
+where modele_livre_id = '00000000-0000-4000-d000-0000000000ff'
+  and gabarit_id = '00000000-0000-4000-c000-000000000002';
+insert into public.gabarit (id, nom, role, definition, actif)
+select '00000000-0000-4000-c000-0000000000fe', 'Couverture retirée', role, definition, false
+from public.gabarit where id = '00000000-0000-4000-c000-000000000001';
+insert into public.modele_gabarit (modele_livre_id, gabarit_id)
+values ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-0000000000fe');
+set local role authenticated;
+
+savepoint couverture_retiree;
+insert into livre
+select public.creer_projet('Livre', '00000000-0000-4000-d000-0000000000ff',
+  array['00000000-0000-4000-b000-000000000001'::uuid]);
+select is(
+  (select gabarit_origine_id from public.double_page
+   where role = 'couverture' and projet_id = (select projet_id from livre)),
+  '00000000-0000-4000-c000-000000000001'::uuid,
+  'Une couverture désactivée ne compte pas : le livre prend la couverture active du modèle'
+);
+rollback to savepoint couverture_retiree;
 
 -- ---------------------------------------------------------------------------
 -- creer_projet : création complète

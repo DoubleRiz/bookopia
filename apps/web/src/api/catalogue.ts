@@ -19,21 +19,22 @@ export async function listerModeles() {
 
 // Les mêmes, avec de quoi dessiner leur aperçu : thème, couverture et 4e. Lecture à part :
 // un thème ou un gabarit mal formé fait échouer l'aperçu, au parse, jamais la création.
-// Couverture et 4e sont les gabarits du modèle qui ont ce rôle ; un modèle qui n'en a pas
-// échoue de même, au parse.
+// Couverture et 4e sont les gabarits actifs du modèle qui ont ce rôle, comme pour creer_projet ;
+// un modèle qui n'en a pas échoue de même, au parse.
 export async function listerModelesAvecApercu() {
   const modeles = verifier(
     await requeteModeles(
       `id, nom, nombre_doubles_pages_depart,
       theme (id, nom, palette, bordure_cadre, typographie),
-      modele_gabarit (gabarit (id, role, definition))`,
+      modele_gabarit (gabarit (id, role, definition, actif))`,
     ),
   );
   return (modeles ?? []).map(({ theme, modele_gabarit, ...modele }) => {
     const gabarits = modele_gabarit.map((lien) => lien.gabarit);
     const definitionDu = (role: "couverture" | "quatrieme") =>
       definitionGabaritSchema.parse(
-        gabarits.find((gabarit) => gabarit.role === role)?.definition,
+        gabarits.find((gabarit) => gabarit.actif && gabarit.role === role)
+          ?.definition,
       );
     return {
       ...modele,
