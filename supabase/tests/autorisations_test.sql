@@ -2,7 +2,7 @@
 -- Chacun ne voit et ne modifie que ses livres ; le navigateur n'écrit que ce qui lui est accordé.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(42);
 
 -- ---------------------------------------------------------------------------
 -- Mise en place, en superutilisateur
@@ -323,6 +323,12 @@ select throws_ok(
   'select count(*) from public.gabarit',
   '42501', null,
   'Le visiteur ne lit pas les gabarits'
+);
+
+select throws_ok(
+  'select count(*) from public.modele_gabarit',
+  '42501', null,
+  'Le visiteur ne lit pas les gabarits des modèles'
 );
 
 select throws_ok(

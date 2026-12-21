@@ -178,7 +178,6 @@ export type Database = {
         Row: {
           actif: boolean;
           definition: Json;
-          famille: string;
           id: string;
           nom: string;
           role: Database["public"]["Enums"]["role_double_page"];
@@ -186,7 +185,6 @@ export type Database = {
         Insert: {
           actif?: boolean;
           definition: Json;
-          famille: string;
           id?: string;
           nom: string;
           role: Database["public"]["Enums"]["role_double_page"];
@@ -194,17 +192,45 @@ export type Database = {
         Update: {
           actif?: boolean;
           definition?: Json;
-          famille?: string;
           id?: string;
           nom?: string;
           role?: Database["public"]["Enums"]["role_double_page"];
         };
         Relationships: [];
       };
+      modele_gabarit: {
+        Row: {
+          gabarit_id: string;
+          modele_livre_id: string;
+        };
+        Insert: {
+          gabarit_id: string;
+          modele_livre_id: string;
+        };
+        Update: {
+          gabarit_id?: string;
+          modele_livre_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "modele_gabarit_gabarit_id_fkey";
+            columns: ["gabarit_id"];
+            isOneToOne: false;
+            referencedRelation: "gabarit";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "modele_gabarit_modele_livre_id_fkey";
+            columns: ["modele_livre_id"];
+            isOneToOne: false;
+            referencedRelation: "modele_livre";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       modele_livre: {
         Row: {
           actif: boolean;
-          famille: string;
           gabarit_couverture_id: string;
           gabarit_quatrieme_id: string;
           id: string;
@@ -214,7 +240,6 @@ export type Database = {
         };
         Insert: {
           actif?: boolean;
-          famille: string;
           gabarit_couverture_id: string;
           gabarit_quatrieme_id: string;
           id?: string;
@@ -224,7 +249,6 @@ export type Database = {
         };
         Update: {
           actif?: boolean;
-          famille?: string;
           gabarit_couverture_id?: string;
           gabarit_quatrieme_id?: string;
           id?: string;

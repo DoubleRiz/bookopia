@@ -54,60 +54,62 @@ export async function listerDoublesPages(
   }));
 }
 
-// Les gabarits que le moteur peut choisir : intérieurs actifs de la famille du modèle d'origine.
+// Les gabarits que le moteur peut choisir : intérieurs actifs que propose le modèle d'origine.
 // Un gabarit mal formé échoue ici, au parse, avant toute écriture.
 // Liste vide si le livre n'existe plus ou n'a plus de modèle : composer_livre refusera,
 // c'est la base qui tranche.
 export async function listerGabaritsDuLivre(
   projetId: string,
 ): Promise<GabaritAComposer[]> {
-  const famille = await familleDuLivre(projetId);
-  return famille ? lireGabaritsInterieurs(famille) : [];
+  const [ids, tous] = await Promise.all([
+    gabaritsDuModele(projetId),
+    lireGabaritsInterieurs(),
+  ]);
+  return tous.filter((gabarit) => ids.has(gabarit.id));
 }
 
-// Pour l'éditeur, une seule lecture du catalogue intérieur actif, toutes familles :
-// `tous` sert au choix manuel d'un gabarit, `duLivre` (la famille du modèle) à l'ajout.
+// Pour l'éditeur, une seule lecture du catalogue intérieur actif, tous modèles confondus :
+// `tous` sert au choix manuel d'un gabarit, `duLivre` (ceux du modèle) à l'ajout.
 export async function listerGabaritsDeLEditeur(projetId: string): Promise<{
   duLivre: GabaritAComposer[];
   tous: GabaritAComposer[];
 }> {
-  const [famille, tous] = await Promise.all([
-    familleDuLivre(projetId),
+  const [ids, tous] = await Promise.all([
+    gabaritsDuModele(projetId),
     lireGabaritsInterieurs(),
   ]);
   return {
-    duLivre: famille
-      ? tous.filter((gabarit) => gabarit.famille === famille)
-      : [],
+    duLivre: tous.filter((gabarit) => ids.has(gabarit.id)),
     tous,
   };
 }
 
-async function familleDuLivre(projetId: string): Promise<string | null> {
+// Les gabarits que propose le modèle d'origine du livre (table modele_gabarit).
+// Ensemble vide si le livre n'existe plus ou n'a plus de modèle.
+async function gabaritsDuModele(projetId: string): Promise<Set<string>> {
   const projet = verifier(
     await supabase
       .from("projet")
-      .select("modele_livre (famille)")
+      .select("modele_livre (modele_gabarit (gabarit_id))")
       .eq("id", projetId)
       .maybeSingle(),
   );
-  return projet?.modele_livre?.famille ?? null;
+  return new Set(
+    (projet?.modele_livre?.modele_gabarit ?? []).map((lien) => lien.gabarit_id),
+  );
 }
 
-async function lireGabaritsInterieurs(
-  famille?: string,
-): Promise<(GabaritAComposer & { famille: string })[]> {
-  let requete = supabase
-    .from("gabarit")
-    .select("id, nom, famille, definition")
-    .eq("actif", true)
-    .eq("role", "interieur");
-  if (famille) requete = requete.eq("famille", famille);
-  const gabarits = verifier(await requete);
+async function lireGabaritsInterieurs(): Promise<GabaritAComposer[]> {
+  const gabarits = verifier(
+    await supabase
+      .from("gabarit")
+      .select("id, nom, definition")
+      .eq("actif", true)
+      .eq("role", "interieur"),
+  );
   return (gabarits ?? []).map((gabarit) => ({
     id: gabarit.id,
     nom: gabarit.nom,
-    famille: gabarit.famille,
     definition: definitionGabaritSchema.parse(gabarit.definition),
   }));
 }

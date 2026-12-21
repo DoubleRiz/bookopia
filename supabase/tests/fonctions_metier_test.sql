@@ -46,7 +46,7 @@ select throws_ok(
 select throws_ok(
   $$ select public.creer_projet('Livre', '00000000-0000-4000-d000-000000000001',
        array_fill('00000000-0000-4000-b000-000000000004'::uuid, array[10])) $$,
-  'P0001', 'invalide', 'Les intérieures doivent être de la famille du modèle'
+  'P0001', 'invalide', 'Les intérieures doivent être proposées par le modèle'
 );
 
 select throws_ok(
@@ -117,7 +117,7 @@ select throws_ok(
 
 select throws_ok(
   $$ select public.inserer_double_page((select projet_id from livre), '00000000-0000-4000-b000-000000000004', 1) $$,
-  'P0001', 'invalide', 'Un gabarit d''une autre famille ne s''insère pas'
+  'P0001', 'invalide', 'Un gabarit qu''un autre modèle propose ne s''insère pas'
 );
 
 -- Les rangs ont été décalés avant l'échec sur le gabarit : la transaction de la fonction les a annulés.
@@ -241,10 +241,10 @@ select results_eq(
 select is((select count(*) from public.photo), 1::bigint, 'La photo retirée reste dans la réserve');
 select is(pg_temp.rangs((select projet_id from livre)), pg_temp.suite(11), 'Changer de gabarit ne touche pas aux rangs');
 
--- Le choix manuel n'est pas limité à la famille du modèle : 04 est « rythmé », 12 le miroir de 02.
+-- Le choix manuel n'est pas limité aux gabarits du modèle : 04 est proposé par Rythmé, 12 le miroir de 02.
 select lives_ok(
   $$ select public.changer_gabarit((select id from copie), '00000000-0000-4000-b000-000000000004') $$,
-  'Un gabarit d''une autre famille est accepté'
+  'Un gabarit qu''un autre modèle propose est accepté'
 );
 select lives_ok(
   $$ select public.changer_gabarit((select id from copie), '00000000-0000-4000-b000-000000000012') $$,
