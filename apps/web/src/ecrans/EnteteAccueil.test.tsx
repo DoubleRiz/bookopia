@@ -29,3 +29,11 @@ it("avec une session, mène aux livres sans proposer de compte", () => {
   expect(html).not.toContain('href="/connexion"');
   expect(html).not.toContain('href="/inscription"');
 });
+
+// Le logo mène déjà à l'accueil : un lien « Accueil » sur l'accueil ne mènerait nulle part.
+it.each([false, true])(
+  "n'a pas de lien « Accueil » (session : %s)",
+  (connecte) => {
+    expect(rendre(connecte)).not.toContain(">Accueil<");
+  },
+);

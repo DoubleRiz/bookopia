@@ -3,10 +3,12 @@ import {
   cadrageSchema,
   connexionSchema,
   creerProjetSchema,
+  demandeReinitialisationSchema,
   deplacerDoublePageSchema,
   insererDoublePageSchema,
   inscriptionSchema,
   modifierNomAffichageSchema,
+  nouveauMotDePasseSchema,
   PHOTOS_PAR_LIVRE_MAX,
   poserPhotoSchema,
   renommerProjetSchema,
@@ -167,5 +169,25 @@ describe("PHOTOS_PAR_LIVRE_MAX", () => {
   // (supabase/migrations/20261120100100_plafond_photos.sql) : changer l'une, c'est changer l'autre.
   it("vaut le plafond de la base", () => {
     expect(PHOTOS_PAR_LIVRE_MAX).toBe(100);
+  });
+});
+
+describe("demandeReinitialisationSchema", () => {
+  it("normalise l'adresse comme à l'inscription et refuse une adresse invalide", () => {
+    expect(
+      demandeReinitialisationSchema.parse({ email: " Bob@Exemple.FR " }),
+    ).toEqual({ email: "bob@exemple.fr" });
+    expect(accepte(demandeReinitialisationSchema)({ email: "bob" })).toBe(
+      false,
+    );
+  });
+});
+
+describe("nouveauMotDePasseSchema", () => {
+  it("applique les bornes de l'inscription", () => {
+    const valide = accepte(nouveauMotDePasseSchema);
+    expect(valide({ motDePasse: "12345678" })).toBe(true);
+    expect(valide({ motDePasse: "1234567" })).toBe(false);
+    expect(valide({ motDePasse: "x".repeat(129) })).toBe(false);
   });
 });

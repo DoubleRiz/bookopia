@@ -1,6 +1,7 @@
 import {
   type ActionFunctionArgs,
   Form,
+  Link,
   redirect,
   useActionData,
   useNavigation,
@@ -84,6 +85,9 @@ export function Connexion() {
           required
           erreurs={resultat?.champs?.motDePasse}
         />
+        <p className={styles.sousTitre}>
+          <Link to="/mot-de-passe">Mot de passe oublié ?</Link>
+        </p>
         <Bouton type="submit" taille="grand" enCours={enCours}>
           Se connecter
         </Bouton>

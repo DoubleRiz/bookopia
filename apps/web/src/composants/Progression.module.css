@@ -1,0 +1,59 @@
+/* Hauteur 12 px, fond lavande pâle, hachures lavande soutenu sur lavande éclaircie. */
+.progression {
+  --hachures: repeating-linear-gradient(
+    -45deg,
+    var(--couleur-cta) 0 6px,
+    color-mix(in srgb, var(--couleur-cta) 78%, var(--couleur-fond)) 6px 12px
+  );
+
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--rayon-pill);
+  background: var(--couleur-lavande-pale);
+}
+
+.progression::-webkit-progress-bar {
+  background: var(--couleur-lavande-pale);
+}
+
+.progression::-webkit-progress-value {
+  border-radius: var(--rayon-pill);
+  background: var(--hachures);
+  background-size: 17px 100%;
+  transition: width 200ms ease;
+  animation: defiler 900ms linear infinite;
+}
+
+.progression::-moz-progress-bar {
+  border-radius: var(--rayon-pill);
+  background: var(--hachures);
+  background-size: 17px 100%;
+  animation: defiler 900ms linear infinite;
+}
+
+.terminee::-webkit-progress-value {
+  background: var(--couleur-pastille-succes);
+  animation: none;
+}
+
+.terminee::-moz-progress-bar {
+  background: var(--couleur-pastille-succes);
+  animation: none;
+}
+
+@keyframes defiler {
+  to {
+    background-position-x: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progression::-webkit-progress-value,
+  .progression::-moz-progress-bar {
+    animation: none;
+  }
+}

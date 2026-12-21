@@ -20,6 +20,13 @@ import { DeclarationAccessibilite } from "./ecrans/DeclarationAccessibilite";
 import { ErreurChargement } from "./ecrans/ErreurChargement";
 import { actionInscription, Inscription } from "./ecrans/Inscription";
 import {
+  actionMotDePasse,
+  chargerMotDePasse,
+  type DonneesMotDePasse,
+  MotDePasse,
+  titreMotDePasse,
+} from "./ecrans/MotDePasse";
+import {
   actionMesLivres,
   chargerMesLivres,
   MesLivres,
@@ -31,6 +38,7 @@ import {
   NouveauLivre,
 } from "./ecrans/NouveauLivre";
 import { MentionsLegales } from "./ecrans/MentionsLegales";
+import { NosEngagements } from "./ecrans/NosEngagements";
 import { PolitiqueConfidentialite } from "./ecrans/PolitiqueConfidentialite";
 import { PlanDuSite } from "./ecrans/PlanDuSite";
 import { type AvecSurcouche, useFocusDePage } from "./ecrans/focusDePage";
@@ -96,6 +104,16 @@ export const routeur = createBrowserRouter([
         handle: { titre: "Créer un compte" } satisfies AvecTitre,
         Component: Inscription,
         action: actionInscription,
+      },
+      // E3 : demande du lien, puis nouveau mot de passe au retour du lien de l'e-mail.
+      {
+        path: "/mot-de-passe",
+        handle: {
+          titre: (d?: DonneesMotDePasse) => titreMotDePasse(d),
+        } satisfies AvecTitre,
+        loader: chargerMotDePasse,
+        action: actionMotDePasse,
+        Component: MotDePasse,
       },
       // Retour du lien de l'e-mail de confirmation : vers les livres, ou un nouveau lien s'il a été refusé.
       {
@@ -210,6 +228,11 @@ export const routeur = createBrowserRouter([
         path: "/mentions-legales",
         handle: { titre: "Mentions légales" } satisfies AvecTitre,
         Component: MentionsLegales,
+      },
+      {
+        path: "/nos-engagements",
+        handle: { titre: "Nos engagements" } satisfies AvecTitre,
+        Component: NosEngagements,
       },
       {
         path: "/politique-de-confidentialite",

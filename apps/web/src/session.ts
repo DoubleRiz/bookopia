@@ -66,6 +66,12 @@ const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
       ],
     },
   },
+  // E3 : Supabase Auth refuse de remettre le mot de passe actuel.
+  same_password: {
+    champs: {
+      motDePasse: ["Choisissez un mot de passe différent de l'ancien"],
+    },
+  },
   // Confirmation d'e-mail activée sur le projet hébergé : le compte existe, mais le lien reçu
   // n'a pas encore été ouvert.
   email_not_confirmed: {

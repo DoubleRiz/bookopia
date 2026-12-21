@@ -4,9 +4,11 @@ import {
   LARGEUR_DOUBLE_PAGE_MM,
 } from "@bookopia/shared";
 import { Link } from "react-router";
+import { Badge } from "../composants/Badge";
 import { Banniere } from "../composants/Banniere";
 import { BarreLivre } from "../composants/BarreLivre";
 import { Bouton, LienBouton } from "../composants/Bouton";
+import { Progression } from "../composants/Progression";
 import type { Etape } from "../export/exporter";
 import { progressionExport } from "../export/progression";
 import styles from "./Export.module.css";
@@ -205,11 +207,10 @@ export function VueExport({
               </h3>
               {enCours ? (
                 <>
-                  <progress
-                    className={styles.barre}
+                  <Progression
                     max={100}
-                    value={progression}
-                    aria-label="Avancement de l'export"
+                    valeur={progression}
+                    libelle="Avancement de l'export"
                   />
                   <p className={[styles.etat, styles.avancement].join(" ")}>
                     <span aria-live="polite">{libelleEtape(etape)}</span>
@@ -236,18 +237,13 @@ export function VueExport({
                   <h3 id="titre-pdf-disponible">
                     {enCours ? "PDF précédent, toujours disponible" : "PDF"}
                   </h3>
-                  <span
-                    className={[
-                      styles.badge,
-                      enCours || aJour ? styles.succes : styles.attention,
-                    ].join(" ")}
-                  >
+                  <Badge tonalite={enCours || aJour ? "succes" : "attention"}>
                     {enCours
                       ? "Conservé"
                       : aJour
                         ? "À jour"
                         : "Livre modifié depuis"}
-                  </span>
+                  </Badge>
                 </div>
                 <div className={styles.fichier}>
                   <span className={styles.icone} aria-hidden="true">
