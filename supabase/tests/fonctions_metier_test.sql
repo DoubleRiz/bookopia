@@ -1,7 +1,7 @@
 -- Fonctions métier : création d'un projet, ordre des intérieures, automatismes.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(47);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values ('aaaaaaaa-0000-4000-8000-000000000001', 'alice@exemple.fr', '{"nom_affichage": "Alice"}');
@@ -53,6 +53,33 @@ select throws_ok(
   $$ select public.creer_projet('Livre', '00000000-0000-4000-d000-000000000001',
        array_fill('00000000-0000-4000-c000-000000000001'::uuid, array[10])) $$,
   'P0001', 'invalide', 'Un gabarit de couverture ne sert pas d''intérieure'
+);
+
+-- Un modèle mal rattaché : sans couverture, puis avec deux.
+reset role;
+insert into public.modele_livre (id, nom, theme_id, nombre_doubles_pages_depart)
+values ('00000000-0000-4000-d000-0000000000ff', 'Mal rattaché', '00000000-0000-4000-a000-000000000001', 1);
+insert into public.modele_gabarit (modele_livre_id, gabarit_id)
+values ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-b000-000000000001'),
+       ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-000000000011');
+set local role authenticated;
+
+select throws_ok(
+  $$ select public.creer_projet('Livre', '00000000-0000-4000-d000-0000000000ff',
+       array['00000000-0000-4000-b000-000000000001'::uuid]) $$,
+  'P0001', 'invalide', 'Un modèle sans couverture est refusé'
+);
+
+reset role;
+insert into public.modele_gabarit (modele_livre_id, gabarit_id)
+values ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-000000000001'),
+       ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-000000000002');
+set local role authenticated;
+
+select throws_ok(
+  $$ select public.creer_projet('Livre', '00000000-0000-4000-d000-0000000000ff',
+       array['00000000-0000-4000-b000-000000000001'::uuid]) $$,
+  'P0001', 'invalide', 'Un modèle à deux couvertures est refusé'
 );
 
 select is((select count(*) from public.projet), 0::bigint, 'Aucun projet n''a été écrit par les appels refusés');

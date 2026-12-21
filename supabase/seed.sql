@@ -3,7 +3,7 @@
 --
 -- Gabarits intérieurs 01 à 11 et thèmes : docs/design-system.md, sections 14 et 15.
 -- Couvertures et 4e : une de chaque par modèle (le Livre vierge reprend celles de Généreux),
--- jamais touchées par la composition.
+-- jamais touchées par la composition. modele_gabarit, en fin de fichier, les rattache.
 -- Millimètres, origine en haut à gauche de la double page (420 × 210), fonds perdus exclus.
 
 -- ---------------------------------------------------------------------------
@@ -164,39 +164,34 @@ cross join (values ('[
 -- pour partir de rien ; le Créateur ajoute ses doubles pages, ou importe et compose.
 -- ---------------------------------------------------------------------------
 
-insert into public.modele_livre (
-  id, nom, theme_id, gabarit_couverture_id, gabarit_quatrieme_id,
-  nombre_doubles_pages_depart
-)
+insert into public.modele_livre (id, nom, theme_id, nombre_doubles_pages_depart)
 values
-  ('00000000-0000-4000-d000-000000000001', 'Généreux',
-   '00000000-0000-4000-a000-000000000001',
-   '00000000-0000-4000-c000-000000000001', '00000000-0000-4000-c000-000000000011',
-   10),
-  ('00000000-0000-4000-d000-000000000002', 'Rythmé',
-   '00000000-0000-4000-a000-000000000002',
-   '00000000-0000-4000-c000-000000000002', '00000000-0000-4000-c000-000000000012',
-   10),
-  ('00000000-0000-4000-d000-000000000003', 'Raconté',
-   '00000000-0000-4000-a000-000000000003',
-   '00000000-0000-4000-c000-000000000003', '00000000-0000-4000-c000-000000000013',
-   10),
-  ('00000000-0000-4000-d000-000000000004', 'Livre vierge',
-   '00000000-0000-4000-a000-000000000001',
-   '00000000-0000-4000-c000-000000000001', '00000000-0000-4000-c000-000000000011',
-   1);
+  ('00000000-0000-4000-d000-000000000001', 'Généreux', '00000000-0000-4000-a000-000000000001', 10),
+  ('00000000-0000-4000-d000-000000000002', 'Rythmé', '00000000-0000-4000-a000-000000000002', 10),
+  ('00000000-0000-4000-d000-000000000003', 'Raconté', '00000000-0000-4000-a000-000000000003', 10),
+  ('00000000-0000-4000-d000-000000000004', 'Livre vierge', '00000000-0000-4000-a000-000000000001', 1);
 
 -- ---------------------------------------------------------------------------
--- Gabarits intérieurs de chaque modèle : ceux que le moteur peut choisir.
--- Le Livre vierge reprend ceux de Généreux.
+-- Gabarits de chaque modèle : sa couverture, sa 4e et les intérieurs que le moteur peut choisir.
+-- Le Livre vierge reprend ceux de Généreux. Suffixes des identifiants du catalogue ci-dessus.
 -- ---------------------------------------------------------------------------
 
 insert into public.modele_gabarit (modele_livre_id, gabarit_id)
-select modele.id::uuid, ('00000000-0000-4000-b000-' || lpad(numero::text, 12, '0'))::uuid
+select modele.id::uuid, ('00000000-0000-4000-' || suffixe)::uuid
 from (values
-  ('00000000-0000-4000-d000-000000000001', array[1, 2, 3, 12]),
-  ('00000000-0000-4000-d000-000000000002', array[4, 5, 6, 7, 13]),
-  ('00000000-0000-4000-d000-000000000003', array[8, 9, 10, 11, 14, 15, 16]),
-  ('00000000-0000-4000-d000-000000000004', array[1, 2, 3, 12])
-) as modele (id, numeros)
-cross join unnest(modele.numeros) as numero;
+  ('00000000-0000-4000-d000-000000000001', array[
+    'c000-000000000001', 'c000-000000000011',
+    'b000-000000000001', 'b000-000000000002', 'b000-000000000003', 'b000-000000000012']),
+  ('00000000-0000-4000-d000-000000000002', array[
+    'c000-000000000002', 'c000-000000000012',
+    'b000-000000000004', 'b000-000000000005', 'b000-000000000006', 'b000-000000000007',
+    'b000-000000000013']),
+  ('00000000-0000-4000-d000-000000000003', array[
+    'c000-000000000003', 'c000-000000000013',
+    'b000-000000000008', 'b000-000000000009', 'b000-000000000010', 'b000-000000000011',
+    'b000-000000000014', 'b000-000000000015', 'b000-000000000016']),
+  ('00000000-0000-4000-d000-000000000004', array[
+    'c000-000000000001', 'c000-000000000011',
+    'b000-000000000001', 'b000-000000000002', 'b000-000000000003', 'b000-000000000012'])
+) as modele (id, suffixes)
+cross join unnest(modele.suffixes) as suffixe;

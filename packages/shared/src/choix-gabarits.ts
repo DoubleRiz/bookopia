@@ -1,7 +1,7 @@
 import type { Tables } from "./base";
 
 type GabaritCandidat = Pick<Tables<"gabarit">, "id" | "nom" | "role" | "actif">;
-// gabarits_ids : les gabarits intérieurs que le modèle propose (table modele_gabarit).
+// gabarits_ids : les gabarits du modèle, tous rôles confondus (table modele_gabarit).
 type ModeleACopier = Pick<
   Tables<"modele_livre">,
   "nombre_doubles_pages_depart"

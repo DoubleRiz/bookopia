@@ -231,8 +231,6 @@ export type Database = {
       modele_livre: {
         Row: {
           actif: boolean;
-          gabarit_couverture_id: string;
-          gabarit_quatrieme_id: string;
           id: string;
           nom: string;
           nombre_doubles_pages_depart: number;
@@ -240,8 +238,6 @@ export type Database = {
         };
         Insert: {
           actif?: boolean;
-          gabarit_couverture_id: string;
-          gabarit_quatrieme_id: string;
           id?: string;
           nom: string;
           nombre_doubles_pages_depart: number;
@@ -249,28 +245,12 @@ export type Database = {
         };
         Update: {
           actif?: boolean;
-          gabarit_couverture_id?: string;
-          gabarit_quatrieme_id?: string;
           id?: string;
           nom?: string;
           nombre_doubles_pages_depart?: number;
           theme_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "modele_livre_gabarit_couverture_id_fkey";
-            columns: ["gabarit_couverture_id"];
-            isOneToOne: false;
-            referencedRelation: "gabarit";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "modele_livre_gabarit_quatrieme_id_fkey";
-            columns: ["gabarit_quatrieme_id"];
-            isOneToOne: false;
-            referencedRelation: "gabarit";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "modele_livre_theme_id_fkey";
             columns: ["theme_id"];

@@ -1,9 +1,11 @@
--- Un modèle de livre comporte des gabarits intérieurs : la table modele_gabarit porte ce lien,
--- là où la colonne famille, sur gabarit et sur modele_livre, le faisait deviner.
+-- Un modèle de livre comporte des gabarits : sa couverture, sa 4e et les intérieurs que le moteur
+-- peut choisir. La table modele_gabarit porte ce seul lien. Elle remplace la colonne famille,
+-- sur gabarit et sur modele_livre, qui faisait deviner les intérieurs, et les deux clés
+-- gabarit_couverture_id et gabarit_quatrieme_id de modele_livre.
 -- Plusieurs à plusieurs : le Livre vierge reprend les gabarits du modèle Généreux.
--- Couverture et 4e restent des clés de modele_livre : une de chaque par modèle.
 --
--- La famille n'a plus d'usage : les trois fonctions qui la lisaient lisent la table.
+-- Le rôle d'un gabarit dit ce qu'il est pour le modèle. « Une couverture et une 4e par modèle »
+-- n'est plus garanti par une colonne non nulle : creer_projet le vérifie.
 -- changer_gabarit n'est pas touchée : le choix manuel accepte tout gabarit intérieur actif.
 
 create table public.modele_gabarit (
@@ -15,13 +17,17 @@ create table public.modele_gabarit (
 -- La clé primaire sert la recherche par modèle ; celle-ci, la clé étrangère vers gabarit.
 create index modele_gabarit_gabarit_id_idx on public.modele_gabarit (gabarit_id);
 
--- Les liens que la famille décrivait, repris tels quels pour une base déjà remplie.
--- À la réinitialisation, la table est vide ici : le seed la remplit.
+-- Les liens que la famille et les deux clés décrivaient, repris tels quels pour une base
+-- déjà remplie. À la réinitialisation, la table est vide ici : le seed la remplit.
 insert into public.modele_gabarit (modele_livre_id, gabarit_id)
 select modele_livre.id, gabarit.id
 from public.modele_livre
 join public.gabarit on gabarit.famille = modele_livre.famille
-where gabarit.role = 'interieur';
+where gabarit.role = 'interieur'
+union
+select id, gabarit_couverture_id from public.modele_livre
+union
+select id, gabarit_quatrieme_id from public.modele_livre;
 
 drop index public.gabarit_role_famille_idx;
 
@@ -29,7 +35,9 @@ alter table public.gabarit
   drop column famille;
 
 alter table public.modele_livre
-  drop column famille;
+  drop column famille,
+  drop column gabarit_couverture_id,
+  drop column gabarit_quatrieme_id;
 
 -- Catalogue : lu par le Créateur connecté, comme les gabarits. Le visiteur n'en a pas besoin.
 -- Supabase accorde par défaut tous les droits sur une nouvelle table : on repart de rien.
@@ -48,6 +56,7 @@ create policy "Un créateur voit les gabarits des modèles"
 -- ---------------------------------------------------------------------------
 
 -- Le modèle est copié dans le projet : le modifier ensuite n'affecte aucun livre existant.
+-- Couverture et 4e : celles que propose le modèle, une de chaque, sinon le modèle est refusé.
 -- Les gabarits des intérieures sont choisis par le moteur de gabarits du front ;
 -- la fonction vérifie leur nombre, leur rôle et qu'ils sont proposés par le modèle,
 -- puis crée tout d'un coup. Un projet sans couverture ni 4e n'existe jamais.
@@ -67,6 +76,8 @@ declare
   v_modele public.modele_livre;
   v_nombre_recus integer := coalesce(cardinality(p_gabarits_interieurs_ids), 0);
   v_nombre_conformes integer;
+  v_couverture_id uuid;
+  v_quatrieme_id uuid;
   v_projet_id uuid;
 begin
   if v_utilisateur_id is null then
@@ -84,6 +95,27 @@ begin
 
   if not found then
     raise exception 'introuvable' using detail = 'Modèle de livre introuvable';
+  end if;
+
+  -- Aucune ligne, donc null, quand le modèle en propose zéro ou plusieurs.
+  select (array_agg(gabarit.id))[1] into v_couverture_id
+  from public.modele_gabarit
+  join public.gabarit on gabarit.id = modele_gabarit.gabarit_id
+  where modele_gabarit.modele_livre_id = v_modele.id
+    and gabarit.role = 'couverture'
+  having count(*) = 1;
+
+  select (array_agg(gabarit.id))[1] into v_quatrieme_id
+  from public.modele_gabarit
+  join public.gabarit on gabarit.id = modele_gabarit.gabarit_id
+  where modele_gabarit.modele_livre_id = v_modele.id
+    and gabarit.role = 'quatrieme'
+  having count(*) = 1;
+
+  if v_couverture_id is null or v_quatrieme_id is null then
+    raise exception 'invalide'
+      using detail = format('Le modèle %s doit proposer une couverture et une 4e, une de chaque',
+                            v_modele.nom);
   end if;
 
   if v_nombre_recus <> v_modele.nombre_doubles_pages_depart then
@@ -111,13 +143,13 @@ begin
   values (v_utilisateur_id, v_titre, v_modele.theme_id, v_modele.id)
   returning id into v_projet_id;
 
-  perform public.creer_double_page(v_projet_id, 'couverture', v_modele.gabarit_couverture_id, null);
+  perform public.creer_double_page(v_projet_id, 'couverture', v_couverture_id, null);
 
   for v_rang in 1 .. v_nombre_recus loop
     perform public.creer_double_page(v_projet_id, 'interieur', p_gabarits_interieurs_ids[v_rang], v_rang);
   end loop;
 
-  perform public.creer_double_page(v_projet_id, 'quatrieme', v_modele.gabarit_quatrieme_id, null);
+  perform public.creer_double_page(v_projet_id, 'quatrieme', v_quatrieme_id, null);
 
   return v_projet_id;
 end;

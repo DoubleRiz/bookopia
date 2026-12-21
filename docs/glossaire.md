@@ -27,7 +27,7 @@ Ces termes ont un sens précis. Ils s'utilisent tels quels dans le code, la docu
 
 | Terme | Sens |
 |---|---|
-| **Gabarit** | Modèle de disposition d'une double page : combien d'emplacements, où, de quelle taille. Il a un rôle (couverture, intérieur, quatrième) ; un modèle de livre propose ses gabarits intérieurs. Sa géométrie est **copiée** dans les emplacements à la pose. |
+| **Gabarit** | Modèle de disposition d'une double page : combien d'emplacements, où, de quelle taille. Il a un rôle (couverture, intérieur, quatrième). Un modèle de livre comporte ses gabarits : une couverture, une quatrième et des intérieurs. Sa géométrie est **copiée** dans les emplacements à la pose. |
 | **Famille** | Groupe de gabarits d'un même esprit, dans lequel le moteur de gabarits choisit |
 | **Modèle de livre** | Livre préconfiguré proposé à la création. Ses valeurs sont **copiées** dans le projet : modifier le modèle ensuite n'affecte aucun projet existant. |
 | **Thème** | Habillage visuel (couleurs, typographies). Il est **référencé**, pas copié : une amélioration du thème bénéficie aux projets existants. |

@@ -20,7 +20,6 @@ erDiagram
     gabarit |o--o{ double_page : "posé sur"
     modele_livre ||--|{ modele_gabarit : comporte
     gabarit ||--o{ modele_gabarit : "proposé par"
-    gabarit ||--o{ modele_livre : "couverture, 4e"
 
     utilisateur {
         uuid id PK "= auth.users.id"
@@ -98,8 +97,6 @@ erDiagram
         uuid id PK
         text nom
         uuid theme_id FK
-        uuid gabarit_couverture_id FK
-        uuid gabarit_quatrieme_id FK
         int nombre_doubles_pages_depart
         boolean actif
     }
@@ -162,7 +159,7 @@ Catalogue, créé par `supabase/seed.sql`.
 
 Un cadre de `definition` : `{ indice, x, y, largeur, hauteur, nature: "photo" | "texte" }`, en **millimètres**. Un cadre à cheval sur le pli se lit dans sa géométrie.
 
-Le moteur de gabarits ne choisit que parmi les intérieurs actifs que propose le modèle du livre (`modele_gabarit`). Le choix manuel d'un gabarit, lui, accepte tout intérieur actif.
+Le moteur de gabarits ne choisit que parmi les intérieurs actifs que propose le modèle du livre (`modele_gabarit`). Le `role` d'un gabarit dit aussi ce qu'il est pour un modèle : sa couverture, sa 4e ou l'un de ses intérieurs. Le choix manuel d'un gabarit, lui, accepte tout intérieur actif.
 
 **Un gabarit ne contient que de la géométrie.** Couleurs, polices, bordures et coins arrondis relèvent du thème.
 
@@ -176,13 +173,13 @@ Catalogue de trois ou quatre thèmes, pas de nuancier libre. Un thème utilisé 
 
 Catalogue, lisible par les visiteurs : il s'affiche avant l'inscription.
 
-`creer_projet` copie le modèle : thème, couverture, 4e, et `nombre_doubles_pages_depart` intérieures. Les gabarits des intérieures sont choisis par le moteur de gabarits du front ; la fonction vérifie leur nombre, leur rôle et que le modèle les propose, puis crée tout d'un coup. **Un projet sans couverture ni 4e n'existe jamais.**
-
-Couverture et 4e sont des clés du modèle : une de chaque. Les intérieurs qu'il propose sont dans `modele_gabarit`.
+`creer_projet` copie le modèle : thème, couverture, 4e, et `nombre_doubles_pages_depart` intérieures. Couverture et 4e sont les gabarits du modèle qui ont ce rôle ; un modèle qui n'en propose pas exactement une de chaque est refusé. Les gabarits des intérieures sont choisis par le moteur de gabarits du front ; la fonction vérifie leur nombre, leur rôle et que le modèle les propose, puis crée tout d'un coup. **Un projet sans couverture ni 4e n'existe jamais.**
 
 ### modele_gabarit
 
-Les gabarits intérieurs qu'un modèle propose au moteur de gabarits : à la création du livre, à l'ajout d'une double page et à la composition. **Plusieurs à plusieurs** : le Livre vierge reprend les gabarits de Généreux.
+Les gabarits qu'un modèle comporte : sa couverture, sa 4e, et les intérieurs qu'il propose au moteur de gabarits (création du livre, ajout d'une double page, composition). **Plusieurs à plusieurs** : le Livre vierge reprend les gabarits de Généreux.
+
+**Une couverture et une 4e par modèle n'est pas une contrainte de la base** : il faudrait comparer deux tables. `creer_projet` le vérifie et refuse le modèle sinon.
 
 Supprimer un modèle supprime ses liens (`CASCADE`) ; un gabarit lié ne se supprime pas (`RESTRICT`) : on le désactive. Lisible par le Créateur connecté seulement : la vitrine n'en a pas besoin.
 
@@ -285,7 +282,7 @@ Ce qu'une contrainte ne sait pas dire (comparer deux tables, écrire plusieurs l
 | Règle | Fonction |
 |---|---|
 | Un projet naît avec couverture, intérieures et 4e, ou pas du tout | `creer_projet` |
-| Le modèle est actif ; les gabarits intérieurs sont en bon nombre et proposés par lui | `creer_projet` |
+| Le modèle est actif et propose une couverture et une 4e, une de chaque ; les gabarits intérieurs sont en bon nombre et proposés par lui | `creer_projet` |
 | Le gabarit est actif et a le même rôle que la double page | `creer_double_page`, `changer_gabarit` |
 | La géométrie du gabarit est copiée dans les emplacements | `creer_double_page`, `changer_gabarit` |
 | Changer de gabarit recrée les cadres vides, d'un gabarit intérieur actif, proposé ou non par le modèle ; rien n'est conservé | `changer_gabarit` |
