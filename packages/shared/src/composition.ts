@@ -12,7 +12,7 @@ export type PhotoAComposer = {
   cree_le: string;
 };
 
-// Intérieurs actifs de la famille du livre, définition déjà validée par Zod.
+// Intérieurs actifs que propose le modèle du livre, définition déjà validée par Zod.
 export type GabaritAComposer = {
   id: string;
   nom: string;

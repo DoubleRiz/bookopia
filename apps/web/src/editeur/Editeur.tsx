@@ -190,7 +190,7 @@ export function Editeur({
   themeActuel: { id: string; nom: string };
   doublesPages: DoublePageDuLivre[];
   photos: Photo[];
-  // Intérieurs actifs de la famille du livre ; vide si le catalogue est illisible.
+  // Intérieurs actifs que propose le modèle du livre ; vide si le catalogue est illisible.
   gabarits: GabaritAComposer[];
   // Tout le catalogue intérieur, pour changer de gabarit ; vide si illisible.
   tousLesGabarits: GabaritAComposer[];

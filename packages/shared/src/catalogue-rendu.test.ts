@@ -26,7 +26,7 @@ const gabarits: DefinitionGabarit[] = (
 
 const themes: { nom: string; theme: Theme }[] = [
   ...seed.matchAll(
-    /\('00000000-0000-4000-a000-\d+', '([^']+)',\s*'(\{[^']*\})', 0, (null|'[^']*'), 0, '(\{[\s\S]*?\})'\)/g,
+    /\('00000000-0000-4000-a000-\d+', '([^']+)',\s*'(\{[^']*\})', (null|'[^']*'), '(\{[\s\S]*?\})'\)/g,
   ),
 ].map(([, nom = "", palette = "", bordure = "", typographie = ""]) => ({
   nom,

@@ -5,11 +5,13 @@ const gabarit = (
   id: string,
   nom: string,
   role: "couverture" | "interieur" | "quatrieme" = "interieur",
-  famille = "genereux",
   actif = true,
-) => ({ id, nom, role, famille, actif });
+) => ({ id, nom, role, actif });
 
-const modele = { famille: "genereux", nombre_doubles_pages_depart: 5 };
+const modele = {
+  gabarits_ids: ["a", "b", "c", "couv", "retire", "garde"],
+  nombre_doubles_pages_depart: 5,
+};
 
 describe("choisirGabaritsInterieurs", () => {
   it("renvoie autant de gabarits que de doubles pages de départ", () => {
@@ -28,11 +30,11 @@ describe("choisirGabaritsInterieurs", () => {
     ]);
   });
 
-  it("écarte les autres rôles, les autres familles et les gabarits inactifs", () => {
+  it("écarte les autres rôles, les gabarits d'autres modèles et les inactifs", () => {
     const gabarits = [
       gabarit("couv", "A", "couverture"),
-      gabarit("autre", "A", "interieur", "rythme"),
-      gabarit("retire", "A", "interieur", "genereux", false),
+      gabarit("autre", "A"),
+      gabarit("retire", "A", "interieur", false),
       gabarit("garde", "Z"),
     ];
     expect(choisirGabaritsInterieurs(gabarits, modele)).toEqual([

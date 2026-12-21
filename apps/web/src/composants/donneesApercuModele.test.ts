@@ -36,31 +36,25 @@ const PANORAMIQUE: DefinitionGabarit = [
   { indice: 0, nature: "photo", x: 0, y: 0, largeur: 420, hauteur: 140 },
 ];
 
-function gabarit(
-  id: string,
-  nom: string,
-  famille: string,
-  definition: DefinitionGabarit,
-) {
+function gabarit(id: string, nom: string, definition: DefinitionGabarit) {
   return {
     id,
     nom,
     role: "interieur" as const,
-    famille,
     actif: true,
     definition,
   };
 }
 
 const GABARITS = [
-  gabarit("duo", "Duo", "rythme", DUO),
-  gabarit("pano", "Panoramique", "rythme", PANORAMIQUE),
-  gabarit("autre", "Autre famille", "genereux", PANORAMIQUE),
+  gabarit("duo", "Duo", DUO),
+  gabarit("pano", "Panoramique", PANORAMIQUE),
+  gabarit("autre", "Autre modèle", PANORAMIQUE),
 ];
 
 const MODELE = {
   id: "m1",
-  famille: "rythme",
+  gabarits_ids: ["duo", "pano"],
   nombre_doubles_pages_depart: 3,
   couverture: COUVERTURE,
   quatrieme: QUATRIEME,
@@ -95,7 +89,7 @@ describe("doublesPagesDApercu", () => {
       ["interieur", 3],
       ["quatrieme", null],
     ]);
-    // Intérieures de la famille du modèle, à tour de rôle, triées par nom : Duo, Panoramique, Duo.
+    // Intérieures que propose le modèle, à tour de rôle, triées par nom : Duo, Panoramique, Duo.
     expect(livre.slice(1, 4).map((d) => d.emplacement.length)).toEqual([
       2, 1, 2,
     ]);

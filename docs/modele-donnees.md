@@ -18,6 +18,8 @@ erDiagram
     theme ||--o{ projet : habille
     modele_livre |o--o{ projet : "créé depuis"
     gabarit |o--o{ double_page : "posé sur"
+    modele_livre ||--|{ modele_gabarit : comporte
+    gabarit ||--o{ modele_gabarit : "proposé par"
 
     utilisateur {
         uuid id PK "= auth.users.id"
@@ -44,7 +46,6 @@ erDiagram
         int largeur_px
         int hauteur_px
         timestamptz prise_le
-        source_photo source_type
         timestamptz cree_le
     }
     export {
@@ -81,35 +82,31 @@ erDiagram
         uuid id PK
         text nom
         role_double_page role
-        text famille
         jsonb definition
         boolean actif
     }
     theme {
         uuid id PK
         text nom
-        text police_titre
-        text police_texte
+        jsonb typographie
         jsonb palette
-        float rayon_angles
         jsonb bordure_cadre
-        float marge_interieure
         boolean actif
     }
     modele_livre {
         uuid id PK
         text nom
         uuid theme_id FK
-        uuid gabarit_couverture_id FK
-        uuid gabarit_quatrieme_id FK
-        text famille
         int nombre_doubles_pages_depart
-        text cle_apercu
         boolean actif
+    }
+    modele_gabarit {
+        uuid modele_livre_id PK, FK
+        uuid gabarit_id PK, FK
     }
 ```
 
-Tout ce qui appartient à un livre descend d'un `projet`, et **rien n'est partagé entre utilisateurs**. `gabarit`, `theme` et `modele_livre` forment le catalogue, en lecture seule.
+Tout ce qui appartient à un livre descend d'un `projet`, et **rien n'est partagé entre utilisateurs**. `gabarit`, `theme`, `modele_livre` et `modele_gabarit` forment le catalogue, en lecture seule.
 
 ---
 
@@ -162,9 +159,9 @@ Catalogue, créé par `supabase/seed.sql`.
 
 Un cadre de `definition` : `{ indice, x, y, largeur, hauteur, nature: "photo" | "texte" }`, en **millimètres**. Un cadre à cheval sur le pli se lit dans sa géométrie.
 
-`famille` regroupe les gabarits d'un même esprit : le moteur de gabarits filtre sur `role` et `famille`.
+Le moteur de gabarits ne choisit que parmi les intérieurs actifs que propose le modèle du livre (`modele_gabarit`). Le `role` d'un gabarit dit aussi ce qu'il est pour un modèle : sa couverture, sa 4e ou l'un de ses intérieurs. Le choix manuel d'un gabarit, lui, accepte tout intérieur actif.
 
-**Un gabarit ne contient que de la géométrie.** Couleurs, polices, bordures et coins arrondis relèvent du thème.
+**Un gabarit ne contient que de la géométrie.** Couleurs, polices et bordures relèvent du thème.
 
 Un gabarit mal formé échoue bruyamment : Zod le rejette à la lecture côté front, et `creer_double_page` échoue sur un cadre incomplet grâce aux contraintes d'`emplacement`.
 
@@ -176,7 +173,15 @@ Catalogue de trois ou quatre thèmes, pas de nuancier libre. Un thème utilisé 
 
 Catalogue, lisible par les visiteurs : il s'affiche avant l'inscription.
 
-`creer_projet` copie le modèle : thème, couverture, 4e, et `nombre_doubles_pages_depart` intérieures. Les gabarits des intérieures sont choisis par le moteur de gabarits du front ; la fonction vérifie leur nombre, leur rôle et leur famille, puis crée tout d'un coup. **Un projet sans couverture ni 4e n'existe jamais.**
+`creer_projet` copie le modèle : thème, couverture, 4e, et `nombre_doubles_pages_depart` intérieures. Couverture et 4e sont les gabarits du modèle qui ont ce rôle ; un modèle qui n'en propose pas exactement une de chaque est refusé. Les gabarits des intérieures sont choisis par le moteur de gabarits du front ; la fonction vérifie leur nombre, leur rôle et que le modèle les propose, puis crée tout d'un coup. **Un projet sans couverture ni 4e n'existe jamais.**
+
+### modele_gabarit
+
+Les gabarits qu'un modèle comporte : sa couverture, sa 4e, et les intérieurs qu'il propose au moteur de gabarits (création du livre, ajout d'une double page, composition). **Plusieurs à plusieurs** : le Livre vierge reprend les gabarits de Généreux.
+
+**Une couverture et une 4e par modèle n'est pas une contrainte de la base** : il faudrait comparer deux tables. `creer_projet` le vérifie et refuse le modèle sinon.
+
+Supprimer un modèle supprime ses liens (`CASCADE`) ; un gabarit lié ne se supprime pas (`RESTRICT`) : on le désactive. Lisible par le Créateur connecté seulement : la vitrine n'en a pas besoin.
 
 ### double_page
 
@@ -254,7 +259,7 @@ La valeur ne peut pas mentir : sur `double_page` et `emplacement`, seules les fo
 | Texte d'un cadre valide | `CHECK` : `contenu_texte_valide(contenu_texte)` |
 | Photo posée du même projet | Clé étrangère `(projet_id, photo_id)` → `photo (projet_id, id)`, `ON DELETE SET NULL (photo_id)` |
 
-Les énumérés (`role_double_page`, `nature_emplacement`, `source_photo`, `format_vignette`) sont des types PostgreSQL. Les clés étrangères sont en `ON DELETE CASCADE`, sauf mention contraire.
+Les énumérés (`role_double_page`, `nature_emplacement`, `format_vignette`) sont des types PostgreSQL. Les clés étrangères sont en `ON DELETE CASCADE`, sauf mention contraire.
 
 ### Droits par colonne
 
@@ -277,13 +282,13 @@ Ce qu'une contrainte ne sait pas dire (comparer deux tables, écrire plusieurs l
 | Règle | Fonction |
 |---|---|
 | Un projet naît avec couverture, intérieures et 4e, ou pas du tout | `creer_projet` |
-| Le modèle est actif ; les gabarits intérieurs sont en bon nombre et de sa famille | `creer_projet` |
+| Le modèle est actif et propose une couverture et une 4e, une de chaque ; les gabarits intérieurs sont en bon nombre et proposés par lui | `creer_projet` |
 | Le gabarit est actif et a le même rôle que la double page | `creer_double_page`, `changer_gabarit` |
 | La géométrie du gabarit est copiée dans les emplacements | `creer_double_page`, `changer_gabarit` |
-| Changer de gabarit recrée les cadres vides, d'un gabarit intérieur actif de n'importe quelle famille ; rien n'est conservé | `changer_gabarit` |
-| Les intérieures sont remplacées d'un coup, par des gabarits actifs de la famille du modèle, photos du projet posées dans des cadres photo | `composer_livre` |
+| Changer de gabarit recrée les cadres vides, d'un gabarit intérieur actif, proposé ou non par le modèle ; rien n'est conservé | `changer_gabarit` |
+| Les intérieures sont remplacées d'un coup, par des gabarits actifs que propose le modèle, photos du projet posées dans des cadres photo | `composer_livre` |
 | Les intérieures vont de 1 à N, sans doublon ni trou | `inserer_double_page`, `deplacer_double_page`, `supprimer_double_page`, `dupliquer_double_page` |
-| Une intérieure ajoutée a un gabarit actif de la famille du modèle | `inserer_double_page` |
+| Une intérieure ajoutée a un gabarit actif que propose le modèle | `inserer_double_page` |
 | Un cadre texte reste dans les marges, garde une taille minimale et ne chevauche aucun emplacement | `placer_cadre_texte` |
 | La copie se place juste après la source et porte les mêmes photos | `dupliquer_double_page` |
 | La couverture et la 4e ne se déplacent, ne se suppriment ni ne se dupliquent | Fonctions d'ordre |
