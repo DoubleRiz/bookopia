@@ -68,6 +68,7 @@ erDiagram
         uuid double_page_id FK
         int indice
         nature_emplacement nature
+        style_texte style_texte
         float x
         float y
         float largeur
@@ -157,7 +158,7 @@ Une résolution insuffisante est un avertissement, jamais un échec.
 
 Catalogue, créé par `supabase/seed.sql`.
 
-Un cadre de `definition` : `{ indice, x, y, largeur, hauteur, nature: "photo" | "texte" }`, en **millimètres**. Un cadre à cheval sur le pli se lit dans sa géométrie.
+Un cadre de `definition` : `{ indice, x, y, largeur, hauteur, nature: "photo" | "texte", style? }`, en **millimètres**. `style` (voir `style_texte` d'`emplacement`) n'existe que pour un cadre texte. Un cadre à cheval sur le pli se lit dans sa géométrie.
 
 Le moteur de gabarits ne choisit que parmi les intérieurs actifs que propose le modèle du livre (`modele_gabarit`). Le `role` d'un gabarit dit aussi ce qu'il est pour un modèle : sa couverture, sa 4e ou l'un de ses intérieurs. Le choix manuel d'un gabarit, lui, accepte tout intérieur actif.
 
@@ -194,12 +195,13 @@ Supprimer un modèle supprime ses liens (`CASCADE`) ; un gabarit lié ne se supp
 
 ### emplacement
 
-`nature` et la géométrie sont **copiées du gabarit**. Le navigateur ne peut modifier que `photo_id`, le cadrage et `contenu_texte`. Un cadre texte se déplace et se redimensionne par `placer_cadre_texte`.
+`nature`, `style_texte` et la géométrie sont **copiés du gabarit**. Le navigateur ne peut modifier que `photo_id`, le cadrage et `contenu_texte`. Un cadre texte se déplace et se redimensionne par `placer_cadre_texte`.
 
 - **Un emplacement peut être vide.** Supprimer une photo vide les emplacements qui la portaient.
 - **Deux emplacements peuvent porter la même photo** : dupliquer une double page ne copie aucun fichier.
 - **La photo vient du même projet que l'emplacement**, garanti par une clé étrangère sur `(projet_id, photo_id)`.
 - **Une table pour deux natures** : les colonnes inutiles restent vides, un `CHECK` garantit la cohérence.
+- **Un cadre texte a toujours un style, un cadre photo jamais.** `style_texte` vaut `titre`, `titre_page` ou `legende` et désigne la typographie à prendre dans le thème.
 - **Le cadrage tient en trois colonnes** : `cadrage_x` et `cadrage_y` placent le centre visible (entre 0 et 1), `cadrage_zoom` vaut au moins 1. Ce repère ne dépend ni du cadre ni de la résolution.
 - Un emplacement vidé peut garder son ancien cadrage : sans effet, écrasé à la pose suivante.
 
@@ -254,12 +256,12 @@ La valeur ne peut pas mentir : sur `double_page` et `emplacement`, seules les fo
 | Une seule couverture et une seule 4e par projet | Unicité partielle `(projet_id, role) WHERE role <> 'interieur'` |
 | Pas deux fois le même fichier dans un projet | Unicité `(projet_id, empreinte_fichier)` |
 | Un seul export par projet | Unicité `projet_id` |
-| Emplacement cohérent avec sa nature | `CHECK` sur `nature`, `photo_id`, cadrage, `contenu_texte` |
+| Emplacement cohérent avec sa nature | `CHECK` sur `nature`, `photo_id`, cadrage, `contenu_texte`, `style_texte` |
 | Bornes du cadrage | `CHECK` : `cadrage_x`, `cadrage_y` entre 0 et 1, `cadrage_zoom >= 1` |
 | Texte d'un cadre valide | `CHECK` : `contenu_texte_valide(contenu_texte)` |
 | Photo posée du même projet | Clé étrangère `(projet_id, photo_id)` → `photo (projet_id, id)`, `ON DELETE SET NULL (photo_id)` |
 
-Les énumérés (`role_double_page`, `nature_emplacement`, `format_vignette`) sont des types PostgreSQL. Les clés étrangères sont en `ON DELETE CASCADE`, sauf mention contraire.
+Les énumérés (`role_double_page`, `nature_emplacement`, `style_texte`, `format_vignette`) sont des types PostgreSQL. Les clés étrangères sont en `ON DELETE CASCADE`, sauf mention contraire.
 
 ### Droits par colonne
 
