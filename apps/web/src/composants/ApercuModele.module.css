@@ -57,3 +57,15 @@
     order: -1;
   }
 }
+
+/* À 320 px, les deux boutons se partagent la ligne au lieu de s'empiler. */
+@media (width < 400px) {
+  .navigation {
+    gap: var(--espace-2);
+  }
+
+  .navigation > button {
+    flex: 1;
+    padding-inline: var(--espace-1);
+  }
+}

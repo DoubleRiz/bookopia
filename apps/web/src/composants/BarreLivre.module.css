@@ -176,6 +176,11 @@
     display: none;
   }
 
+  /* L'écart et le fil vont ensemble : le fil relie les deux étapes sans trou. */
+  .etapes {
+    gap: var(--espace-3);
+  }
+
   .etape + .etape::before {
     width: var(--espace-3);
   }
