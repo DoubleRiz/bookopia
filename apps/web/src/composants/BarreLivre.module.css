@@ -176,6 +176,16 @@
     display: none;
   }
 
+  /* Sans libellé, l'étape se réduit à son rond : même marge des deux côtés. */
+  .etape:not(.etapeCourante) {
+    padding-right: var(--espace-1);
+  }
+
+  /* L'écart et le fil vont ensemble : le fil va d'une étape à l'autre. */
+  .etapes {
+    gap: var(--espace-3);
+  }
+
   .etape + .etape::before {
     width: var(--espace-3);
   }

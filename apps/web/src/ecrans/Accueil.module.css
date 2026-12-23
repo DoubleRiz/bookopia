@@ -218,6 +218,7 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
 }
 
 /* Les trois temps du parcours. */
@@ -403,6 +404,19 @@
   }
 }
 
+/* L'illustration a des mesures fixes, prévues pour 1280 px : en dessous, elle se réduit d'un bloc
+   pour que le livre ne sorte pas de l'écran et que la forme ne passe pas sous le texte.
+   Firefox ignore zoom avant sa version 126 : le décor y reste rogné, sans perte d'information. */
+@media (1100px <= width < 1280px) {
+  .illustration {
+    zoom: 0.8;
+  }
+
+  .titre {
+    font-size: 52px;
+  }
+}
+
 @media (width < 1100px) {
   .accroche {
     grid-template-columns: minmax(0, 1fr);
@@ -417,6 +431,13 @@
   .catalogue {
     padding-right: var(--espace-12);
     padding-left: var(--espace-12);
+  }
+}
+
+/* Une seule colonne : à trois, les étapes n'auraient plus que quelques mots par ligne. */
+@media (width < 900px) {
+  .listeEtapes {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -449,6 +470,25 @@
   .portesVisiteur > a:last-child {
     padding-inline: 12px;
   }
+
+  .accroche {
+    padding: var(--espace-8) var(--espace-4) var(--espace-12);
+  }
+
+  .titre {
+    font-size: 40px;
+  }
+
+  .etapes,
+  .catalogue {
+    padding-right: var(--espace-4);
+    padding-left: var(--espace-4);
+  }
+
+  .catalogue {
+    padding-top: var(--espace-12);
+    padding-bottom: var(--espace-12);
+  }
 }
 
 /* Tout tient sur une ligne jusqu'à 360 px ; en dessous, les portes passent sous le logo. */
@@ -464,28 +504,5 @@
 
   .portesVisiteur > .lienNavigation {
     padding-inline: 6px;
-  }
-
-  .accroche {
-    padding: var(--espace-8) var(--espace-4) var(--espace-12);
-  }
-
-  .titre {
-    font-size: 40px;
-  }
-
-  .listeEtapes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .etapes,
-  .catalogue {
-    padding-right: var(--espace-4);
-    padding-left: var(--espace-4);
-  }
-
-  .catalogue {
-    padding-top: var(--espace-12);
-    padding-bottom: var(--espace-12);
   }
 }

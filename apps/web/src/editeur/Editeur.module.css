@@ -666,6 +666,11 @@
 }
 
 @media (width < 600px) {
+  /* Les outils passent à la ligne : un trait se retrouverait seul au bout de la première. */
+  .outilsLivre > .separateur {
+    display: none;
+  }
+
   .planDeTravail {
     padding: var(--espace-4);
   }
