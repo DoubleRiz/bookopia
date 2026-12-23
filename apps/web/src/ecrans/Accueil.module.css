@@ -405,7 +405,8 @@
 }
 
 /* L'illustration a des mesures fixes, prévues pour 1280 px : en dessous, elle se réduit d'un bloc
-   pour que le livre ne sorte pas de l'écran et que la forme ne passe pas sous le texte. */
+   pour que le livre ne sorte pas de l'écran et que la forme ne passe pas sous le texte.
+   Firefox ignore zoom avant sa version 126 : le décor y reste rogné, sans perte d'information. */
 @media (1100px <= width < 1280px) {
   .illustration {
     zoom: 0.8;
@@ -430,6 +431,13 @@
   .catalogue {
     padding-right: var(--espace-12);
     padding-left: var(--espace-12);
+  }
+}
+
+/* Une seule colonne : à trois, les étapes n'auraient plus que quelques mots par ligne. */
+@media (width < 900px) {
+  .listeEtapes {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -463,17 +471,12 @@
     padding-inline: 12px;
   }
 
-  /* Une seule colonne : à trois, les étapes n'auraient plus que quelques mots par ligne. */
   .accroche {
     padding: var(--espace-8) var(--espace-4) var(--espace-12);
   }
 
   .titre {
     font-size: 40px;
-  }
-
-  .listeEtapes {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .etapes,
