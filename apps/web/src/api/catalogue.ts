@@ -4,39 +4,53 @@ import { verifier } from "./client";
 import { lireTheme } from "./themes";
 
 // Les modèles et les gabarits retirés du catalogue restent en base pour les livres qui les citent :
-// seuls les actifs sont proposés.
+// seuls les actifs sont proposés. gabarits_ids : les gabarits du modèle (couverture, 4e, intérieurs).
 export async function listerModeles() {
   const modeles = verifier(
     await requeteModeles(
-      "id, nom, famille, nombre_doubles_pages_depart, theme(nom)",
+      "id, nom, nombre_doubles_pages_depart, theme(nom), modele_gabarit (gabarit_id)",
     ),
   );
-  return modeles ?? [];
+  return (modeles ?? []).map(({ modele_gabarit, ...modele }) => ({
+    ...modele,
+    gabarits_ids: modele_gabarit.map((lien) => lien.gabarit_id),
+  }));
 }
 
 // Les mêmes, avec de quoi dessiner leur aperçu : thème, couverture et 4e. Lecture à part :
 // un thème ou un gabarit mal formé fait échouer l'aperçu, au parse, jamais la création.
+// Couverture et 4e sont les gabarits actifs du modèle qui ont ce rôle, comme pour creer_projet ;
+// un modèle qui n'en a pas échoue de même, au parse.
 export async function listerModelesAvecApercu() {
   const modeles = verifier(
     await requeteModeles(
-      `id, nom, famille, nombre_doubles_pages_depart,
+      `id, nom, nombre_doubles_pages_depart,
       theme (id, nom, palette, bordure_cadre, typographie),
-      couverture:gabarit!modele_livre_gabarit_couverture_id_fkey (definition),
-      quatrieme:gabarit!modele_livre_gabarit_quatrieme_id_fkey (definition)`,
+      modele_gabarit (gabarit (id, role, definition, actif))`,
     ),
   );
-  return (modeles ?? []).map(({ theme, couverture, quatrieme, ...modele }) => ({
-    ...modele,
-    theme: lireTheme(theme),
-    couverture: definitionGabaritSchema.parse(couverture.definition),
-    quatrieme: definitionGabaritSchema.parse(quatrieme.definition),
-  }));
+  return (modeles ?? []).map(({ theme, modele_gabarit, ...modele }) => {
+    const gabarits = modele_gabarit.map((lien) => lien.gabarit);
+    const definitionDu = (role: "couverture" | "quatrieme") =>
+      definitionGabaritSchema.parse(
+        gabarits.find((gabarit) => gabarit.actif && gabarit.role === role)
+          ?.definition,
+      );
+    return {
+      ...modele,
+      gabarits_ids: gabarits.map((gabarit) => gabarit.id),
+      theme: lireTheme(theme),
+      couverture: definitionDu("couverture"),
+      quatrieme: definitionDu("quatrieme"),
+    };
+  });
 }
 
-// Pour la vitrine (E0) : le Visiteur lit les modèles, pas les thèmes (droits accordés à anon).
+// Pour la vitrine (E0) : le Visiteur lit les modèles, pas les thèmes ni leurs gabarits
+// (droits accordés à anon).
 export async function listerModelesPublics() {
   const modeles = verifier(
-    await requeteModeles("id, nom, famille, nombre_doubles_pages_depart"),
+    await requeteModeles("id, nom, nombre_doubles_pages_depart"),
   );
   return modeles ?? [];
 }
@@ -56,7 +70,7 @@ export async function listerGabaritsInterieurs() {
   const gabarits = verifier(
     await supabase
       .from("gabarit")
-      .select("id, nom, role, famille, actif")
+      .select("id, nom, role, actif")
       .eq("actif", true)
       .eq("role", "interieur"),
   );
@@ -68,7 +82,7 @@ export async function listerGabaritsAApercevoir() {
   const gabarits = verifier(
     await supabase
       .from("gabarit")
-      .select("id, nom, role, famille, actif, definition")
+      .select("id, nom, role, actif, definition")
       .eq("actif", true)
       .eq("role", "interieur"),
   );

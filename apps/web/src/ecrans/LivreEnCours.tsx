@@ -46,7 +46,7 @@ import styles from "./LivreEnCours.module.css";
 
 const identifiantSchema = z.uuid();
 
-// Les gabarits de l'éditeur : ajout d'une double page (famille du livre), changement de gabarit
+// Les gabarits de l'éditeur : ajout d'une double page (gabarits du modèle), changement de gabarit
 // (tout le catalogue). Un catalogue illisible ne bloque pas l'écran : ces gestes sont désactivés,
 // et « Composer le livre » dira l'erreur.
 async function lireGabarits(projetId: string) {

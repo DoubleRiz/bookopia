@@ -165,7 +165,7 @@ export function NouveauLivre() {
     };
   }, [polices]);
   const mesuresPretes = policesPretes === polices ? mesures : null;
-  // Sur chaque tuile, la première intérieure : c'est elle qui distingue les familles.
+  // Sur chaque tuile, la première intérieure : c'est elle qui distingue les modèles.
   const apercus = useMemo(
     () =>
       new Map(

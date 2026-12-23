@@ -178,7 +178,6 @@ export type Database = {
         Row: {
           actif: boolean;
           definition: Json;
-          famille: string;
           id: string;
           nom: string;
           role: Database["public"]["Enums"]["role_double_page"];
@@ -186,7 +185,6 @@ export type Database = {
         Insert: {
           actif?: boolean;
           definition: Json;
-          famille: string;
           id?: string;
           nom: string;
           role: Database["public"]["Enums"]["role_double_page"];
@@ -194,20 +192,45 @@ export type Database = {
         Update: {
           actif?: boolean;
           definition?: Json;
-          famille?: string;
           id?: string;
           nom?: string;
           role?: Database["public"]["Enums"]["role_double_page"];
         };
         Relationships: [];
       };
+      modele_gabarit: {
+        Row: {
+          gabarit_id: string;
+          modele_livre_id: string;
+        };
+        Insert: {
+          gabarit_id: string;
+          modele_livre_id: string;
+        };
+        Update: {
+          gabarit_id?: string;
+          modele_livre_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "modele_gabarit_gabarit_id_fkey";
+            columns: ["gabarit_id"];
+            isOneToOne: false;
+            referencedRelation: "gabarit";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "modele_gabarit_modele_livre_id_fkey";
+            columns: ["modele_livre_id"];
+            isOneToOne: false;
+            referencedRelation: "modele_livre";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       modele_livre: {
         Row: {
           actif: boolean;
-          cle_apercu: string;
-          famille: string;
-          gabarit_couverture_id: string;
-          gabarit_quatrieme_id: string;
           id: string;
           nom: string;
           nombre_doubles_pages_depart: number;
@@ -215,10 +238,6 @@ export type Database = {
         };
         Insert: {
           actif?: boolean;
-          cle_apercu: string;
-          famille: string;
-          gabarit_couverture_id: string;
-          gabarit_quatrieme_id: string;
           id?: string;
           nom: string;
           nombre_doubles_pages_depart: number;
@@ -226,30 +245,12 @@ export type Database = {
         };
         Update: {
           actif?: boolean;
-          cle_apercu?: string;
-          famille?: string;
-          gabarit_couverture_id?: string;
-          gabarit_quatrieme_id?: string;
           id?: string;
           nom?: string;
           nombre_doubles_pages_depart?: number;
           theme_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "modele_livre_gabarit_couverture_id_fkey";
-            columns: ["gabarit_couverture_id"];
-            isOneToOne: false;
-            referencedRelation: "gabarit";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "modele_livre_gabarit_quatrieme_id_fkey";
-            columns: ["gabarit_quatrieme_id"];
-            isOneToOne: false;
-            referencedRelation: "gabarit";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "modele_livre_theme_id_fkey";
             columns: ["theme_id"];
@@ -271,7 +272,6 @@ export type Database = {
           nom_fichier_origine: string;
           prise_le: string | null;
           projet_id: string;
-          source_type: Database["public"]["Enums"]["source_photo"];
         };
         Insert: {
           cle_stockage: string;
@@ -284,7 +284,6 @@ export type Database = {
           nom_fichier_origine: string;
           prise_le?: string | null;
           projet_id: string;
-          source_type?: Database["public"]["Enums"]["source_photo"];
         };
         Update: {
           cle_stockage?: string;
@@ -297,7 +296,6 @@ export type Database = {
           nom_fichier_origine?: string;
           prise_le?: string | null;
           projet_id?: string;
-          source_type?: Database["public"]["Enums"]["source_photo"];
         };
         Relationships: [
           {
@@ -369,30 +367,24 @@ export type Database = {
           actif: boolean;
           bordure_cadre: Json | null;
           id: string;
-          marge_interieure: number;
           nom: string;
           palette: Json;
-          rayon_angles: number;
           typographie: Json;
         };
         Insert: {
           actif?: boolean;
           bordure_cadre?: Json | null;
           id?: string;
-          marge_interieure: number;
           nom: string;
           palette: Json;
-          rayon_angles: number;
           typographie: Json;
         };
         Update: {
           actif?: boolean;
           bordure_cadre?: Json | null;
           id?: string;
-          marge_interieure?: number;
           nom?: string;
           palette?: Json;
-          rayon_angles?: number;
           typographie?: Json;
         };
         Relationships: [];
@@ -517,7 +509,6 @@ export type Database = {
       format_vignette: "webp" | "jpeg";
       nature_emplacement: "photo" | "texte";
       role_double_page: "couverture" | "interieur" | "quatrieme";
-      source_photo: "upload" | "google_photos";
       style_texte: "titre" | "titre_page" | "legende";
     };
     CompositeTypes: {
@@ -652,7 +643,6 @@ export const Constants = {
       format_vignette: ["webp", "jpeg"],
       nature_emplacement: ["photo", "texte"],
       role_double_page: ["couverture", "interieur", "quatrieme"],
-      source_photo: ["upload", "google_photos"],
       style_texte: ["titre", "titre_page", "legende"],
     },
   },

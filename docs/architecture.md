@@ -68,7 +68,7 @@ Toutes les tables d'un projet portent `projet_id`. Leurs règles appellent la m�
 | `emplacement` | Ceux de ses projets | `photo_id`, cadrage, `contenu_texte` ; la géométrie d'un cadre texte par `placer_cadre_texte` |
 | `photo` | Celles de ses projets | Création, suppression |
 | `export` | Celui de ses projets | Création, remplacement |
-| `gabarit`, `theme` | Tout utilisateur connecté | Aucune |
+| `gabarit`, `theme`, `modele_gabarit` | Tout utilisateur connecté | Aucune |
 | `modele_livre` | Tout le monde, visiteurs compris | Aucune |
 
 Le navigateur n'utilise que la clé publique (`anon`). La clé `service_role`, qui ignore les RLS, n'est jamais utilisée par l'application et n'apparaît ni dans le front ni dans le dépôt.
@@ -86,8 +86,8 @@ Tout ce qui écrit plusieurs lignes à la fois passe par une **fonction SQL appe
 | `creer_projet` | Vérifie le modèle et les gabarits, crée le projet avec sa couverture, ses intérieures et sa 4e |
 | `creer_double_page` | Crée une double page et copie la géométrie du gabarit dans ses emplacements |
 | `composer_livre` | Vérifie la composition calculée par le moteur de gabarits, puis remplace les intérieures d'un coup |
-| `inserer_double_page`, `deplacer_double_page`, `supprimer_double_page`, `dupliquer_double_page` | Opérations d'ordre sur les intérieures, rangs renumérotés sans trou ; `inserer_double_page` vérifie aussi la famille du gabarit |
-| `changer_gabarit` | Applique un autre gabarit intérieur, de n'importe quelle famille, à une intérieure : les cadres sont recréés vides, les photos restent dans la réserve |
+| `inserer_double_page`, `deplacer_double_page`, `supprimer_double_page`, `dupliquer_double_page` | Opérations d'ordre sur les intérieures, rangs renumérotés sans trou ; `inserer_double_page` vérifie aussi que le modèle du livre propose le gabarit |
+| `changer_gabarit` | Applique un autre gabarit intérieur, proposé ou non par le modèle, à une intérieure : les cadres sont recréés vides, les photos restent dans la réserve |
 | `placer_cadre_texte` | Déplace ou redimensionne un cadre texte : marges de sécurité, taille minimale, pas de chevauchement |
 
 Ces fonctions sont `security definer` : elles écrivent là où le navigateur n'a pas le droit d'écrire. **Chacune commence donc par vérifier que le projet appartient à `auth.uid()`.** C'est le point à relire en priorité.

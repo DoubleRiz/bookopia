@@ -169,7 +169,7 @@ select throws_ok(
 select throws_ok(
   format('select pg_temp.composer(%L, pg_temp.page(pg_temp.gabarit(%L), array[[0, 2]]))',
          pg_temp.livre('genereux'), 'b000-000000000004'),
-  'P0001', 'invalide', 'Un gabarit d''une autre famille est refusé'
+  'P0001', 'invalide', 'Un gabarit qu''un autre modèle propose est refusé'
 );
 
 select throws_ok(

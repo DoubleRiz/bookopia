@@ -1,7 +1,7 @@
 -- Fonctions métier : création d'un projet, ordre des intérieures, automatismes.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(48);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values ('aaaaaaaa-0000-4000-8000-000000000001', 'alice@exemple.fr', '{"nom_affichage": "Alice"}');
@@ -46,7 +46,7 @@ select throws_ok(
 select throws_ok(
   $$ select public.creer_projet('Livre', '00000000-0000-4000-d000-000000000001',
        array_fill('00000000-0000-4000-b000-000000000004'::uuid, array[10])) $$,
-  'P0001', 'invalide', 'Les intérieures doivent être de la famille du modèle'
+  'P0001', 'invalide', 'Les intérieures doivent être proposées par le modèle'
 );
 
 select throws_ok(
@@ -55,7 +55,59 @@ select throws_ok(
   'P0001', 'invalide', 'Un gabarit de couverture ne sert pas d''intérieure'
 );
 
+-- Un modèle mal rattaché : sans couverture, puis avec deux.
+reset role;
+insert into public.modele_livre (id, nom, theme_id, nombre_doubles_pages_depart)
+values ('00000000-0000-4000-d000-0000000000ff', 'Mal rattaché', '00000000-0000-4000-a000-000000000001', 1);
+insert into public.modele_gabarit (modele_livre_id, gabarit_id)
+values ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-b000-000000000001'),
+       ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-000000000011');
+set local role authenticated;
+
+select throws_ok(
+  $$ select public.creer_projet('Livre', '00000000-0000-4000-d000-0000000000ff',
+       array['00000000-0000-4000-b000-000000000001'::uuid]) $$,
+  'P0001', 'invalide', 'Un modèle sans couverture est refusé'
+);
+
+reset role;
+insert into public.modele_gabarit (modele_livre_id, gabarit_id)
+values ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-000000000001'),
+       ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-000000000002');
+set local role authenticated;
+
+select throws_ok(
+  $$ select public.creer_projet('Livre', '00000000-0000-4000-d000-0000000000ff',
+       array['00000000-0000-4000-b000-000000000001'::uuid]) $$,
+  'P0001', 'invalide', 'Un modèle à deux couvertures est refusé'
+);
+
 select is((select count(*) from public.projet), 0::bigint, 'Aucun projet n''a été écrit par les appels refusés');
+
+-- Une couverture désactivée ne compte pas : on remplace une couverture en désactivant l'ancienne.
+-- Le projet créé est annulé, la suite part d'une base sans projet.
+reset role;
+delete from public.modele_gabarit
+where modele_livre_id = '00000000-0000-4000-d000-0000000000ff'
+  and gabarit_id = '00000000-0000-4000-c000-000000000002';
+insert into public.gabarit (id, nom, role, definition, actif)
+select '00000000-0000-4000-c000-0000000000fe', 'Couverture retirée', role, definition, false
+from public.gabarit where id = '00000000-0000-4000-c000-000000000001';
+insert into public.modele_gabarit (modele_livre_id, gabarit_id)
+values ('00000000-0000-4000-d000-0000000000ff', '00000000-0000-4000-c000-0000000000fe');
+set local role authenticated;
+
+savepoint couverture_retiree;
+insert into livre
+select public.creer_projet('Livre', '00000000-0000-4000-d000-0000000000ff',
+  array['00000000-0000-4000-b000-000000000001'::uuid]);
+select is(
+  (select gabarit_origine_id from public.double_page
+   where role = 'couverture' and projet_id = (select projet_id from livre)),
+  '00000000-0000-4000-c000-000000000001'::uuid,
+  'Une couverture désactivée ne compte pas : le livre prend la couverture active du modèle'
+);
+rollback to savepoint couverture_retiree;
 
 -- ---------------------------------------------------------------------------
 -- creer_projet : création complète
@@ -117,7 +169,7 @@ select throws_ok(
 
 select throws_ok(
   $$ select public.inserer_double_page((select projet_id from livre), '00000000-0000-4000-b000-000000000004', 1) $$,
-  'P0001', 'invalide', 'Un gabarit d''une autre famille ne s''insère pas'
+  'P0001', 'invalide', 'Un gabarit qu''un autre modèle propose ne s''insère pas'
 );
 
 -- Les rangs ont été décalés avant l'échec sur le gabarit : la transaction de la fonction les a annulés.
@@ -241,10 +293,10 @@ select results_eq(
 select is((select count(*) from public.photo), 1::bigint, 'La photo retirée reste dans la réserve');
 select is(pg_temp.rangs((select projet_id from livre)), pg_temp.suite(11), 'Changer de gabarit ne touche pas aux rangs');
 
--- Le choix manuel n'est pas limité à la famille du modèle : 04 est « rythmé », 12 le miroir de 02.
+-- Le choix manuel n'est pas limité aux gabarits du modèle : 04 est proposé par Rythmé, 12 le miroir de 02.
 select lives_ok(
   $$ select public.changer_gabarit((select id from copie), '00000000-0000-4000-b000-000000000004') $$,
-  'Un gabarit d''une autre famille est accepté'
+  'Un gabarit qu''un autre modèle propose est accepté'
 );
 select lives_ok(
   $$ select public.changer_gabarit((select id from copie), '00000000-0000-4000-b000-000000000012') $$,

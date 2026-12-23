@@ -54,12 +54,18 @@ const TEINTES = [
   "var(--couleur-beurre)",
 ];
 
-// Chaque modèle se montre ouvert sur une double page de sa famille de gabarits.
-// Compositions faites hors de l'application (photos libres, voir CREDITS.md).
+// Chaque modèle se montre ouvert sur une double page faite de ses gabarits, par identifiant
+// du seed. Compositions faites hors de l'application (photos libres, voir CREDITS.md).
 const DOUBLES_PAGES_EXEMPLE: Record<string, ReturnType<typeof image>> = {
-  genereux: image(ouvertGenereux1x, ouvertGenereux2x),
-  rythme: image(ouvertRythme1x, ouvertRythme2x),
-  raconte: image(ouvertRaconte1x, ouvertRaconte2x),
+  "00000000-0000-4000-d000-000000000001": image(
+    ouvertGenereux1x,
+    ouvertGenereux2x,
+  ),
+  "00000000-0000-4000-d000-000000000002": image(ouvertRythme1x, ouvertRythme2x),
+  "00000000-0000-4000-d000-000000000003": image(
+    ouvertRaconte1x,
+    ouvertRaconte2x,
+  ),
 };
 
 const ETAPES = [
@@ -206,10 +212,10 @@ export function Accueil() {
             <ul className={styles.grilleModeles}>
               {modeles.map((modele, rang) => {
                 // Le Livre vierge n'a qu'une intérieure vide : il se montre en livre blanc,
-                // pas ouvert sur une double page remplie de sa famille.
+                // pas ouvert sur une double page remplie de ses gabarits.
                 const exemple = estPourPartirDeRien(modele)
                   ? undefined
-                  : DOUBLES_PAGES_EXEMPLE[modele.famille];
+                  : DOUBLES_PAGES_EXEMPLE[modele.id];
                 return (
                   <li key={modele.id} className={styles.carteModele}>
                     <div

@@ -21,15 +21,16 @@ export type PhotoExemple = PhotoAffichee & { id: string; url: string };
 
 type ModeleAApercevoir = Pick<
   Tables<"modele_livre">,
-  "id" | "famille" | "nombre_doubles_pages_depart"
+  "id" | "nombre_doubles_pages_depart"
 > & {
+  gabarits_ids: string[];
   couverture: DefinitionGabarit;
   quatrieme: DefinitionGabarit;
 };
 
 type GabaritInterieur = Pick<
   Tables<"gabarit">,
-  "id" | "nom" | "role" | "famille" | "actif"
+  "id" | "nom" | "role" | "actif"
 > & { definition: DefinitionGabarit };
 
 // Des textes de livre de vacances, pris à tour de rôle dans chaque style.

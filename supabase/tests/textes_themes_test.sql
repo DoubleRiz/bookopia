@@ -116,8 +116,8 @@ select throws_ok(
 );
 
 reset role;
-insert into public.gabarit (id, nom, role, famille, definition)
-values ('00000000-0000-4000-b000-0000000000ff', 'Sans style', 'interieur', 'raconte',
+insert into public.gabarit (id, nom, role, definition)
+values ('00000000-0000-4000-b000-0000000000ff', 'Sans style', 'interieur',
   '[{"indice": 0, "nature": "texte", "x": 15, "y": 15, "largeur": 100, "hauteur": 20}]');
 set local role authenticated;
 
