@@ -3,8 +3,10 @@ import { Bouton } from "../composants/Bouton";
 import {
   chargerScriptGoogle,
   demanderJeton,
+  ErreurConnexionGoogle,
   googleConfigure,
   jetonDisponible,
+  type MotifConnexion,
   scriptGooglePret,
 } from "../import/google/connexion";
 import {
@@ -44,6 +46,17 @@ type Etat =
   | { nom: "attente"; pickerUri: string; ouverte: boolean }
   | { nom: "erreur"; message: string };
 
+const MESSAGES_CONNEXION: Record<MotifConnexion, string> = {
+  bloquee:
+    "Votre navigateur a bloqué la fenêtre Google. Autorisez-la, puis réessayez.",
+  fermee:
+    "La fenêtre Google s'est fermée avant la fin de la connexion. Réessayez.",
+  refusee:
+    "L'accès à Google Photos a été refusé. Réessayez et acceptez la demande de Google.",
+  indisponible:
+    "Google est injoignable. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez.",
+};
+
 function messageDErreur(erreur: unknown) {
   if (erreur instanceof ErreurSelecteurExpire) {
     return "Le sélecteur Google a expiré. Recommencez.";
@@ -51,10 +64,11 @@ function messageDErreur(erreur: unknown) {
   if (erreur instanceof ErreurGoogleNonAutorise) {
     return "Votre accès à Google Photos a expiré. Reconnectez-vous.";
   }
-  if (erreur instanceof TypeError || erreur instanceof Error) {
-    return erreur.name === "ErreurConnexionGoogle"
-      ? "La connexion à Google a échoué. Autorisez la fenêtre Google, puis réessayez."
-      : "Google Photos ne répond pas. Vérifiez votre connexion, puis réessayez.";
+  if (erreur instanceof ErreurConnexionGoogle) {
+    return MESSAGES_CONNEXION[erreur.motif];
+  }
+  if (erreur instanceof Error) {
+    return "Google Photos ne répond pas. Vérifiez votre connexion, puis réessayez.";
   }
   return "Google Photos ne répond pas. Réessayez dans un instant.";
 }

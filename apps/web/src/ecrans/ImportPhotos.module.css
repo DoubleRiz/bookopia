@@ -144,7 +144,8 @@
   gap: var(--espace-3);
 }
 
-.colonne > :last-child {
+/* Seules les zones de choix s'étirent : un bouton garde sa hauteur. */
+.colonne > .zone {
   flex: 1;
 }
 

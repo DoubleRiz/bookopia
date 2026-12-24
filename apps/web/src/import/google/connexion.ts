@@ -5,11 +5,22 @@ const SCOPE =
   "https://www.googleapis.com/auth/photospicker.mediaitems.readonly";
 const MARGE_MS = 60_000;
 
+// Pourquoi la connexion a échoué : l'utilisateur n'a pas la même chose à faire selon le cas.
+export type MotifConnexion = "bloquee" | "fermee" | "refusee" | "indisponible";
+
 export class ErreurConnexionGoogle extends Error {
-  constructor() {
-    super("Connexion à Google impossible");
+  constructor(readonly motif: MotifConnexion) {
+    super(`Connexion à Google impossible (${motif})`);
     this.name = "ErreurConnexionGoogle";
   }
+}
+
+// Types d'erreur de Google Identity Services. Une origine non déclarée dans la console Google
+// arrive aussi en « popup_closed » : Google affiche son erreur dans la fenêtre, sans la transmettre.
+function motifFenetre(type: string): MotifConnexion {
+  if (type === "popup_failed_to_open") return "bloquee";
+  if (type === "popup_closed") return "fermee";
+  return "indisponible";
 }
 
 let jetonEnMemoire: { valeur: string; expireA: number } | null = null;
@@ -35,7 +46,7 @@ export function chargerScriptGoogle() {
     const echouer = () => {
       scriptCharge = null;
       balise.remove();
-      echec(new ErreurConnexionGoogle());
+      echec(new ErreurConnexionGoogle("indisponible"));
     };
     // Un bloqueur de contenu peut servir un script vide : il se charge, mais sans Google.
     balise.onload = () => (scriptGooglePret() ? fin() : echouer());
@@ -62,10 +73,12 @@ export async function demanderJeton(): Promise<string> {
     return jetonEnMemoire.valeur;
   }
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  if (!clientId) throw new ErreurConnexionGoogle();
-  await chargerScriptGoogle();
+  if (!clientId) throw new ErreurConnexionGoogle("indisponible");
+  // Script déjà là : aucune attente, la fenêtre s'ouvre dans le geste du clic. Après une
+  // attente, le navigateur peut la bloquer (Safari est le plus strict).
+  if (!window.google) await chargerScriptGoogle();
   const google = window.google;
-  if (!google) throw new ErreurConnexionGoogle();
+  if (!google) throw new ErreurConnexionGoogle("indisponible");
 
   return new Promise<string>((fin, echec) => {
     google.accounts.oauth2
@@ -74,7 +87,11 @@ export async function demanderJeton(): Promise<string> {
         scope: SCOPE,
         callback: (reponse) => {
           if (reponse.error || !reponse.access_token) {
-            echec(new ErreurConnexionGoogle());
+            echec(
+              new ErreurConnexionGoogle(
+                reponse.error === "access_denied" ? "refusee" : "indisponible",
+              ),
+            );
             return;
           }
           jetonEnMemoire = {
@@ -83,8 +100,8 @@ export async function demanderJeton(): Promise<string> {
           };
           fin(reponse.access_token);
         },
-        // Fenêtre fermée ou bloquée par le navigateur.
-        error_callback: () => echec(new ErreurConnexionGoogle()),
+        error_callback: (erreur) =>
+          echec(new ErreurConnexionGoogle(motifFenetre(erreur.type))),
       })
       .requestAccessToken();
   });
