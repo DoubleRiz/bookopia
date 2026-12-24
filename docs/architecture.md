@@ -216,8 +216,35 @@ Le front affiche les fichiers par URL signée de courte durée (`createSignedUrl
 | Point | Traitement |
 |---|---|
 | Secrets | Seules l'URL et la clé `anon` sont dans le front, via un `.env` hors dépôt |
-| Sauvegardes | `supabase db dump` et copie des buckets avant la démonstration |
+| Sauvegardes | À la main, avant chaque démonstration et chaque `supabase db push` : voir [Sauvegarde et restauration](#sauvegarde-et-restauration) |
 | Projet gratuit | Mis en pause après 7 jours d'inactivité : le relancer avant toute présentation |
+
+### Sauvegarde et restauration
+
+La structure n'est pas sauvegardée : elle est dans `supabase/migrations/`. On sauvegarde les données (comptes compris) et les fichiers.
+
+**Sauvegarder**, dans un dossier hors du dépôt, car la copie contient des données personnelles :
+
+```bash
+scripts/sauvegarder.sh /Volumes/MonDisque            # base locale
+scripts/sauvegarder.sh /Volumes/MonDisque --remote   # projet hébergé
+```
+
+Le script exporte les données, copie les buckets `photos` et `exports`, puis compare le nombre de comptes et de fichiers avec la base. En cas d'écart, il s'arrête en erreur et la copie garde le suffixe `-incomplete`. Il se lance à la main : la planification est prévue avant l'ouverture au public. Il ne supprime pas les anciennes copies, à effacer sous 30 jours.
+
+**Restaurer**, sur un projet vide, dans cet ordre (`<copie>` est le dossier daté créé par le script) :
+
+1. Les migrations, sans le seed : le catalogue est dans les données. En local, `supabase db reset --no-seed`, qui **efface la base**.
+2. Les données : `docker exec -i supabase_db_Bookopia psql -U postgres -v ON_ERROR_STOP=1 --single-transaction < <copie>/donnees.sql`
+3. Les fichiers : `supabase storage cp -r <copie>/fichiers/photos ss:/// --experimental`, puis de même pour `exports`.
+
+| Piège | Conséquence |
+|---|---|
+| Restaurer la structure depuis `supabase db dump` | Aucune erreur, mais le trigger d'inscription et les règles d'accès aux fichiers manquent, et `anon` reçoit des droits sur les tables et les fonctions |
+| Exporter `storage.buckets_vectors` et `storage.vector_indexes` (le script les exclut) | `permission denied`, toute la restauration est annulée |
+| Restaurer sur une autre version de Supabase | Le schéma `auth` peut différer et refuser les données |
+
+Essayé le 24 décembre 2026 en local, vers une pile vide : données et fichiers identiques, connexion, RLS et création d'un livre vérifiées par l'API. Reste à essayer, script compris, depuis le projet hébergé.
 
 ---
 
