@@ -61,3 +61,48 @@ test("le script de Google ne se charge qu'à la demande du Créateur", async ({
   await connexion.click();
   await consentement;
 });
+
+// Accès retiré depuis le compte Google : le jeton gardé en mémoire est refusé. Le renvoyer
+// échouerait en boucle, donc « Réessayer » en demande un nouveau.
+test("après un accès Google révoqué, « Réessayer » redemande la connexion", async ({
+  page,
+}) => {
+  await page.context().route("https://accounts.google.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `
+        window.demandes = 0;
+        window.google = { accounts: { oauth2: { initTokenClient: (configuration) => ({
+          requestAccessToken: () => {
+            window.demandes += 1;
+            configuration.callback({ access_token: "refuse", expires_in: 3600 });
+          },
+        }) } } };
+      `,
+    }),
+  );
+  await page
+    .context()
+    .route("https://photospicker.googleapis.com/**", (route) =>
+      route.fulfill({
+        status: 401,
+        headers: { "access-control-allow-origin": "*" },
+        json: {},
+      }),
+    );
+  const demandes = () =>
+    page.evaluate(() => (window as unknown as { demandes: number }).demandes);
+
+  await creerLivreImporte(page, 1);
+  await page.getByRole("button", { name: "Importer des photos" }).click();
+  const fenetre = page.getByRole("dialog", { name: "Importer des photos" });
+  await fenetre.getByRole("button", { name: /Depuis Google Photos/ }).click();
+  await fenetre
+    .getByRole("button", { name: /Se connecter à Google Photos/ })
+    .click();
+  await expect(fenetre.getByRole("alert")).toContainText("Reconnectez-vous");
+  expect(await demandes()).toBe(1);
+
+  await fenetre.getByRole("button", { name: "Réessayer" }).click();
+  await expect.poll(demandes).toBe(2);
+});

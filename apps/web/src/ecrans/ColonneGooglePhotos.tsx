@@ -8,6 +8,7 @@ import {
   googleConfigure,
   jetonDisponible,
   type MotifConnexion,
+  oublierJeton,
   scriptGooglePret,
 } from "../import/google/connexion";
 import {
@@ -200,6 +201,8 @@ export function ColonneGooglePhotos({
           supprimerSession(jetonRemis, session.id).catch(() => undefined),
       });
     } catch (erreur) {
+      // Jeton refusé par Google (accès retiré) : le garder ferait échouer « Réessayer » en boucle.
+      if (erreur instanceof ErreurGoogleNonAutorise) oublierJeton();
       if (!mien.signal.aborted) {
         fermerFenetre(fenetre.current);
         fenetre.current = null;
