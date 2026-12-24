@@ -114,9 +114,19 @@ export function PolitiqueConfidentialite() {
         <section>
           <h2>Durée de conservation</h2>
           <p>
-            Vos données sont conservées jusqu'à leur suppression par vous :
-            aucune suppression automatique n'est programmée. La suppression de
-            votre compte efface vos livres, vos photos et vos PDF.
+            Vos données sont conservées jusqu'à leur suppression par vous. La
+            suppression de votre compte efface vos livres, vos photos et vos
+            PDF.
+          </p>
+          <p>
+            Un compte resté deux ans sans connexion est supprimé, après un
+            e-mail d'avertissement. Cette suppression est faite à la main par
+            l'éditeur : elle n'est pas automatique.
+          </p>
+          <p>
+            Une sauvegarde faite avant la suppression de votre compte contient
+            encore vos données. Elle est remplacée dans les 30 jours qui suivent
+            cette suppression.
           </p>
         </section>
 
@@ -148,8 +158,10 @@ export function PolitiqueConfidentialite() {
         <section>
           <h2>Vos droits</h2>
           <p>
-            Vous disposez des droits d'accès, de rectification, d'effacement et
-            de portabilité de vos données.
+            Vous disposez des droits d'accès, de rectification, d'effacement, de
+            limitation et de portabilité de vos données, et d'un droit
+            d'opposition. Aucune décision automatisée ni aucun profilage n'est
+            fait à partir de vos données.
           </p>
           <ul>
             <li>
@@ -157,7 +169,21 @@ export function PolitiqueConfidentialite() {
               espace personnel.
             </li>
             <li>
-              Pour l'accès, la rectification et la portabilité, écrivez à{" "}
+              Vous modifiez vos titres, vos textes et votre nom d'affichage dans
+              l'application.
+            </li>
+            <li>
+              Vous pouvez vous opposer, pour des raisons tenant à votre
+              situation, à l'usage du journal des connexions, qui repose sur
+              l'intérêt légitime.
+            </li>
+            <li>
+              Vous retirez votre consentement à l'accès à Google Photos depuis
+              votre compte Google.
+            </li>
+            <li>
+              Pour l'accès, la portabilité, la limitation, l'opposition ou la
+              rectification de votre adresse e-mail, écrivez à{" "}
               <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
             </li>
           </ul>
