@@ -200,41 +200,47 @@ export function VueExport({
           <div className={styles.colonneDroite}>
             {etat === "echec" && message && <Banniere titre={message} />}
 
-            <section
-              className={[styles.carte, styles.rendu, enCours && styles.actif]
-                .filter(Boolean)
-                .join(" ")}
-              aria-labelledby="titre-rendu"
-            >
-              <h3 id="titre-rendu">
-                {enCours
-                  ? urlDuPdf
-                    ? "Nouveau rendu en cours"
-                    : "Rendu en cours"
-                  : "PDF"}
-              </h3>
-              {enCours ? (
-                <>
-                  <Progression
-                    max={100}
-                    valeur={progression}
-                    libelle="Avancement de l'export"
-                  />
-                  <p className={[styles.etat, styles.avancement].join(" ")}>
-                    <span aria-live="polite">{libelleEtape(etape)}</span>
-                    <span>{progression} %</span>
-                  </p>
-                  <p className={styles.note}>
-                    Gardez cet onglet ouvert : le PDF se compose dans votre
-                    navigateur.
-                  </p>
-                </>
-              ) : (
-                <p className={styles.etat} aria-live="polite">
-                  {libelleEtat(etat, aJour)}
-                </p>
-              )}
-            </section>
+            {/* Toujours présent : un lecteur d'écran annonce le texte qui y apparaît à la fin du rendu. */}
+            <p className={styles.annonce} aria-live="polite">
+              {etat === "disponible" && libelleEtat(etat, aJour)}
+            </p>
+
+            {/* Une fois le PDF disponible, sa carte dit déjà s'il est à jour. */}
+            {(enCours || !urlDuPdf) && (
+              <section
+                className={[styles.carte, styles.rendu, enCours && styles.actif]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-labelledby="titre-rendu"
+              >
+                <h3 id="titre-rendu">
+                  {enCours
+                    ? urlDuPdf
+                      ? "Nouveau rendu en cours"
+                      : "Rendu en cours"
+                    : "PDF"}
+                </h3>
+                {enCours ? (
+                  <>
+                    <Progression
+                      max={100}
+                      valeur={progression}
+                      libelle="Avancement de l'export"
+                    />
+                    <p className={[styles.etat, styles.avancement].join(" ")}>
+                      <span aria-live="polite">{libelleEtape(etape)}</span>
+                      <span>{progression} %</span>
+                    </p>
+                    <p className={styles.note}>
+                      Gardez cet onglet ouvert : le PDF se compose dans votre
+                      navigateur.
+                    </p>
+                  </>
+                ) : (
+                  <p className={styles.etat}>{libelleEtat(etat, aJour)}</p>
+                )}
+              </section>
+            )}
 
             {urlDuPdf && (
               <section
