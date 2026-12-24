@@ -46,6 +46,10 @@ export type ResultatFormulaire = {
   emailAConfirmer?: string;
 };
 
+// La règle du projet hébergé (password_requirements, BK-119), affichée avant l'envoi et au refus.
+export const REGLE_MOT_DE_PASSE =
+  "8 caractères minimum, dont une minuscule, une majuscule et un chiffre";
+
 // Codes de Supabase Auth que le Créateur peut corriger. Un email inconnu et un mot de passe faux
 // donnent le même code : le message ne révèle pas si le compte existe.
 const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
@@ -61,9 +65,7 @@ const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
   // peuvent motiver ce refus.
   weak_password: {
     champs: {
-      motDePasse: [
-        "8 caractères minimum, dont une minuscule, une majuscule et un chiffre",
-      ],
+      motDePasse: [REGLE_MOT_DE_PASSE],
     },
   },
   // E3 : Supabase Auth refuse de remettre le mot de passe actuel.
