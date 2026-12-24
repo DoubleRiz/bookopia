@@ -52,9 +52,11 @@ export function PolitiqueConfidentialite() {
           </ul>
           <p>
             Bookopia n'utilise aucun traceur, aucun cookie publicitaire et
-            aucune mesure d'audience. Le navigateur garde deux choses : votre
-            session de connexion, nécessaire au service, et un réglage
-            d'affichage (réserve de photos ouverte ou fermée).
+            aucune mesure d'audience. Le navigateur garde trois choses : votre
+            session de connexion, nécessaire au service, un réglage d'affichage
+            (réserve de photos ouverte ou fermée) et, si vous réinitialisez
+            votre mot de passe, une marque qui le signale, effacée une fois le
+            mot de passe changé ou l'onglet fermé.
           </p>
         </section>
 
@@ -81,10 +83,10 @@ export function PolitiqueConfidentialite() {
           <ul>
             <li>
               Le script d'identification de Google (accounts.google.com) est
-              chargé dès l'ouverture de l'écran d'import, pour que la fenêtre de
-              Google puisse s'ouvrir quand vous cliquez. Google reçoit alors
-              votre adresse IP et des informations sur votre navigateur, même si
-              vous importez depuis votre appareil.
+              chargé seulement quand vous choisissez « Depuis Google Photos ».
+              Google reçoit alors votre adresse IP et des informations sur votre
+              navigateur. Si vous importez depuis votre appareil, il ne reçoit
+              rien.
             </li>
             <li>
               Si vous vous connectez, Bookopia demande l'autorisation

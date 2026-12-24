@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router";
 import { Bouton } from "../composants/Bouton";
 import {
   chargerScriptGoogle,
   demanderJeton,
+  ErreurConnexionGoogle,
   googleConfigure,
   jetonDisponible,
+  type MotifConnexion,
+  oublierJeton,
+  scriptGooglePret,
 } from "../import/google/connexion";
 import {
   afficherSelecteur,
@@ -33,11 +38,26 @@ export type SelectionGoogle = {
 };
 
 type Etat =
-  | { nom: "repos" }
+  // Script de Google absent. `erreur` : le dernier chargement a échoué, le bouton le relance.
+  | { nom: "repos"; erreur?: string }
+  | { nom: "chargement" }
+  // Script chargé : le prochain clic peut ouvrir une fenêtre.
+  | { nom: "pret" }
   | { nom: "connexion" }
   // `ouverte` : faux si le navigateur a bloqué la fenêtre, un clic est alors nécessaire.
   | { nom: "attente"; pickerUri: string; ouverte: boolean }
   | { nom: "erreur"; message: string };
+
+const MESSAGES_CONNEXION: Record<MotifConnexion, string> = {
+  bloquee:
+    "Votre navigateur a bloqué la fenêtre Google. Autorisez-la, puis réessayez.",
+  fermee:
+    "La fenêtre Google s'est fermée avant la fin de la connexion. Réessayez.",
+  refusee:
+    "L'accès à Google Photos a été refusé. Réessayez et acceptez la demande de Google.",
+  indisponible:
+    "Google est injoignable. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez.",
+};
 
 function messageDErreur(erreur: unknown) {
   if (erreur instanceof ErreurSelecteurExpire) {
@@ -46,13 +66,40 @@ function messageDErreur(erreur: unknown) {
   if (erreur instanceof ErreurGoogleNonAutorise) {
     return "Votre accès à Google Photos a expiré. Reconnectez-vous.";
   }
-  if (erreur instanceof TypeError || erreur instanceof Error) {
-    return erreur.name === "ErreurConnexionGoogle"
-      ? "La connexion à Google a échoué. Autorisez la fenêtre Google, puis réessayez."
-      : "Google Photos ne répond pas. Vérifiez votre connexion, puis réessayez.";
+  if (erreur instanceof ErreurConnexionGoogle) {
+    return MESSAGES_CONNEXION[erreur.motif];
+  }
+  if (erreur instanceof Error) {
+    return "Google Photos ne répond pas. Vérifiez votre connexion, puis réessayez.";
   }
   return "Google Photos ne répond pas. Réessayez dans un instant.";
 }
+
+function etatInitial(): Etat {
+  return googleConfigure() && scriptGooglePret()
+    ? { nom: "pret" }
+    : { nom: "repos" };
+}
+
+const TITRES_ZONE = {
+  repos: "Depuis Google Photos",
+  chargement: "Chargement…",
+  pret: "Se connecter à Google Photos",
+};
+
+const AIDES_ZONE = {
+  repos: "Google recevra votre adresse IP.",
+  chargement: "Google recevra votre adresse IP.",
+  pret: "Une fenêtre Google va s'ouvrir.",
+};
+
+// Le changement de texte du bouton n'est pas toujours relu : un lecteur d'écran doit apprendre
+// autrement qu'un second clic est attendu.
+const ANNONCES_ZONE = {
+  repos: "",
+  chargement: "Chargement de Google Photos…",
+  pret: "Google Photos est prêt. Activez de nouveau le bouton pour continuer.",
+};
 
 // Colonne de droite de E5 : le choix des photos se fait chez Google, dans une fenêtre que
 // l'application ouvre elle-même (Google interdit l'iframe). Démontée, elle annule l'attente,
@@ -62,15 +109,11 @@ export function ColonneGooglePhotos({
 }: {
   onSelection: (selection: SelectionGoogle) => void;
 }) {
-  const [etat, setEtat] = useState<Etat>({ nom: "repos" });
+  const [etat, setEtat] = useState<Etat>(etatInitial);
   const controleur = useRef<AbortController | null>(null);
   const fenetre = useRef<Window | null>(null);
   const configure = googleConfigure();
-
-  // Chargé d'avance : la fenêtre de consentement doit s'ouvrir dans le geste du clic.
-  useEffect(() => {
-    if (configure) void chargerScriptGoogle().catch(() => undefined);
-  }, [configure]);
+  const idAide = useId();
 
   useEffect(
     () => () => {
@@ -88,7 +131,19 @@ export function ColonneGooglePhotos({
     controleur.current?.abort();
     fermerFenetre(fenetre.current);
     fenetre.current = null;
-    setEtat({ nom: "repos" });
+    setEtat(etatInitial());
+  };
+
+  // Premier clic : charge le script de Google. La fenêtre attend un second clic, car le
+  // navigateur (Safari surtout) bloque celle qui s'ouvre après une attente.
+  const preparer = async () => {
+    setEtat({ nom: "chargement" });
+    try {
+      await chargerScriptGoogle();
+      setEtat({ nom: "pret" });
+    } catch (erreur) {
+      setEtat({ nom: "repos", erreur: messageDErreur(erreur) });
+    }
   };
 
   // Dans le geste d'un clic : ramène la fenêtre au premier plan sans recharger le sélecteur
@@ -146,6 +201,8 @@ export function ColonneGooglePhotos({
           supprimerSession(jetonRemis, session.id).catch(() => undefined),
       });
     } catch (erreur) {
+      // Jeton refusé par Google (accès retiré) : le garder ferait échouer « Réessayer » en boucle.
+      if (erreur instanceof ErreurGoogleNonAutorise) oublierJeton();
       if (!mien.signal.aborted) {
         fermerFenetre(fenetre.current);
         fenetre.current = null;
@@ -158,17 +215,42 @@ export function ColonneGooglePhotos({
     }
   };
 
+  const avancer = () => void (scriptGooglePret() ? choisir() : preparer());
+
   return (
     <>
-      {etat.nom === "repos" && (
-        <button
-          type="button"
-          className={styles.zone}
-          onClick={() => void choisir()}
-        >
-          <img className={styles.zoneIcone} src={logoGooglePhotos} alt="" />
-          <span className={styles.zoneTitre}>Depuis Google Photos</span>
-        </button>
+      {/* Un seul bouton dont le texte change : le focus clavier ne se perd pas entre les deux
+          clics. Pendant le chargement, il ignore les clics au lieu d'être désactivé. */}
+      {(etat.nom === "repos" ||
+        etat.nom === "chargement" ||
+        etat.nom === "pret") && (
+        <>
+          {etat.nom === "repos" && etat.erreur && (
+            <span className={styles.erreurColonne} role="alert">
+              {etat.erreur}
+            </span>
+          )}
+          <button
+            type="button"
+            className={styles.zone}
+            aria-describedby={idAide}
+            aria-disabled={etat.nom === "chargement" || undefined}
+            onClick={etat.nom === "chargement" ? undefined : avancer}
+          >
+            <img className={styles.zoneIcone} src={logoGooglePhotos} alt="" />
+            <span className={styles.zoneTitre}>{TITRES_ZONE[etat.nom]}</span>
+          </button>
+          <span className={styles.annonce} role="status">
+            {ANNONCES_ZONE[etat.nom]}
+          </span>
+          {/* Nouvel onglet : quitter l'écran perdrait les fichiers déjà choisis. */}
+          <p className={styles.zoneAide}>
+            <span id={idAide}>{AIDES_ZONE[etat.nom]}</span>{" "}
+            <Link to="/politique-de-confidentialite" target="_blank">
+              Politique de confidentialité (nouvel onglet)
+            </Link>
+          </p>
+        </>
       )}
       {etat.nom === "connexion" && (
         <Bouton type="button" disabled enCours>

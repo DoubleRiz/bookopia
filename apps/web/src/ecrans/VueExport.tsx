@@ -159,7 +159,15 @@ export function VueExport({
             </header>
             {controle.faibles.length > 0 && (
               <>
-                <h4 className={styles.groupe}>Cadres sous 150 DPI</h4>
+                <h4 className={styles.groupe}>
+                  Photos trop peu précises pour l'impression
+                </h4>
+                <p className={styles.note}>
+                  Elles risquent d'être floues une fois imprimées. Choisissez un
+                  cadre plus petit, réduisez le zoom ou prenez une photo plus
+                  grande. Le DPI est le nombre de points imprimés par pouce
+                  (2,54 cm) : visez 300, évitez de descendre sous 150.
+                </p>
                 <ul className={styles.liste}>
                   {controle.faibles.map((faible) =>
                     ligne(

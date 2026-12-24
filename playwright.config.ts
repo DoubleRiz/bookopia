@@ -17,6 +17,8 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -w apps/web -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
+    // Identifiant factice : la colonne Google Photos s'affiche, et le test simule Google.
+    env: { VITE_GOOGLE_CLIENT_ID: "client-e2e" },
     reuseExistingServer: !process.env.CI,
   },
 });

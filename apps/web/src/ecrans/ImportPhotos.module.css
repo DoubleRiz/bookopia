@@ -56,8 +56,10 @@
   font-size: var(--taille-petit);
 }
 
-/* Masqué mais atteignable au clavier : la zone entière est son libellé. */
-.champ {
+/* Masqués à l'écran : le champ reste atteignable au clavier (la zone entière est son libellé),
+   l'annonce reste lue par un lecteur d'écran. */
+.champ,
+.annonce {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -144,7 +146,8 @@
   gap: var(--espace-3);
 }
 
-.colonne > :last-child {
+/* Seules les zones de choix s'étirent : un bouton garde sa hauteur. */
+.colonne > .zone {
   flex: 1;
 }
 

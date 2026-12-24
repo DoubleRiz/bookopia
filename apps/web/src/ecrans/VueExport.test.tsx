@@ -40,7 +40,8 @@ describe("VueExport", () => {
         vides: [],
       },
     });
-    expect(html).toContain("Cadres sous 150 DPI");
+    expect(html).toContain("Photos trop peu précises pour l&#x27;impression");
+    expect(html).toContain("nombre de points imprimés par pouce");
     expect(html).toContain('href="/livre/p1?page=d2"');
     expect(html).toContain("Pages 2 et 3");
     expect(html).toContain("102 DPI");

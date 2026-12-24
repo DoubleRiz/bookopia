@@ -26,9 +26,12 @@ describe("PolitiqueConfidentialite", () => {
     expect(page).toContain("date de prise de vue");
   });
 
-  // supabase-js garde la session dans le localStorage, et Supabase Auth journalise chaque connexion.
+  // supabase-js garde la session dans le localStorage, supabase.ts une marque de réinitialisation
+  // dans le sessionStorage, et Supabase Auth journalise chaque connexion.
   it("dit ce que le navigateur garde et ce que la connexion enregistre", () => {
     expect(page).toContain("session de connexion");
+    expect(page).toContain("trois choses");
+    expect(page).toContain("si vous réinitialisez");
     expect(page).toContain("adresse IP");
   });
 
@@ -55,12 +58,12 @@ describe("PolitiqueConfidentialite", () => {
     expect(page).toContain("photospicker.mediaitems.readonly");
   });
 
-  // ColonneGooglePhotos précharge le script, pour que la fenêtre de Google s'ouvre dans le clic.
-  it("dit que le script de Google se charge dès l'ouverture de l'import", () => {
+  // ColonneGooglePhotos ne charge le script qu'au premier clic.
+  it("dit que le script de Google ne se charge que sur demande", () => {
     expect(page).toContain(
-      "dès l&#x27;ouverture de l&#x27;écran d&#x27;import",
+      "seulement quand vous choisissez « Depuis Google Photos »",
     );
-    expect(page).not.toContain("seulement à ce moment-là");
+    expect(page).not.toContain("dès l&#x27;ouverture");
   });
 
   it("cite les destinataires, l'hébergement à Paris et les transferts hors UE", () => {
