@@ -64,28 +64,36 @@ export function PolitiqueConfidentialite() {
             Finalité : vous permettre de créer vos livres photo et d'en exporter
             un PDF prêt pour l'impression. Base légale : l'exécution du service
             que vous avez demandé (RGPD, art. 6.1.b) pour votre compte et vos
-            livres. Vos données ne servent à aucune autre fin et ne sont ni
-            vendues ni cédées. Vos livres ne sont visibles que par vous.
+            livres. Le journal des connexions sert à protéger les comptes : il
+            repose sur l'intérêt légitime (art. 6.1.f). Vos données ne servent à
+            aucune autre fin et ne sont ni vendues ni cédées. Vos livres ne sont
+            visibles que par vous.
           </p>
         </section>
 
         <section>
           <h2>Import depuis Google Photos</h2>
           <p>
-            Cet import est facultatif et repose sur votre consentement : il ne
-            démarre que si vous cliquez pour vous connecter à Google.
+            Cet import est facultatif. La connexion à Google et l'accès à vos
+            photos reposent sur votre consentement : ils n'ont lieu que si vous
+            cliquez pour vous connecter.
           </p>
           <ul>
             <li>
-              Bookopia charge le script d'identification de Google
-              (accounts.google.com) seulement à ce moment-là, et demande
-              l'autorisation « photospicker.mediaitems.readonly » : lire les
+              Le script d'identification de Google (accounts.google.com) est
+              chargé dès l'ouverture de l'écran d'import, pour que la fenêtre de
+              Google puisse s'ouvrir quand vous cliquez. Google reçoit alors
+              votre adresse IP et des informations sur votre navigateur, même si
+              vous importez depuis votre appareil.
+            </li>
+            <li>
+              Si vous vous connectez, Bookopia demande l'autorisation
+              {" «\u00a0photospicker.mediaitems.readonly\u00a0» "}: lire les
               seules photos que vous choisissez dans le sélecteur de Google.
             </li>
             <li>
-              Google reçoit votre adresse IP, des informations sur votre
-              navigateur, et sait quelles photos vous sélectionnez. Il ne reçoit
-              aucune donnée de votre compte Bookopia ni de vos livres.
+              Google sait quelles photos vous sélectionnez. Il ne reçoit aucune
+              donnée de votre compte Bookopia ni de vos livres.
             </li>
             <li>
               Les photos choisies sont téléchargées par votre navigateur, puis

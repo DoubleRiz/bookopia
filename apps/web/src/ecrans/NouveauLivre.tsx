@@ -45,7 +45,8 @@ import {
 import styles from "./NouveauLivre.module.css";
 
 const TITRE_PAR_DEFAUT = "Livre sans titre";
-const SOUS_TITRE = "Le modèle est copié dans le livre, pas lié à lui.";
+const SOUS_TITRE =
+  "Le modèle sert de point de départ : vous pourrez tout modifier ensuite.";
 
 const PHOTOS_APERCU = photosParId(PHOTOS_EXEMPLE);
 
@@ -249,7 +250,9 @@ export function NouveauLivre() {
           />
           {modele && (
             <div className={styles.copie}>
-              <span className={styles.libelleCopie}>Ce qui sera copié</span>
+              <span className={styles.libelleCopie}>
+                Ce que contiendra le livre
+              </span>
               <p>
                 {modele.theme ? `Thème ${modele.theme.nom} · ` : ""}
                 {nombreDeDoublesPages(modele.nombre_doubles_pages_depart)}. Tout
