@@ -7,6 +7,7 @@ import {
 import { ErreurReseau } from "../api/client";
 import { Banniere } from "../composants/Banniere";
 import { Bouton } from "../composants/Bouton";
+import { EtatVide } from "../composants/EtatVide";
 
 // État « erreur de chargement » : bannière + Réessayer, dans l'enveloppe de l'écran qui a échoué.
 // La session expirée n'arrive jamais ici : sousSession l'a déjà changée en redirection.
@@ -17,12 +18,14 @@ export function ErreurChargement() {
   // Réessayer n'y changerait rien : le livre n'existe pas, ou n'est pas à lui.
   if (isRouteErrorResponse(erreur) && erreur.status === 404) {
     return (
-      <Banniere
-        titre="Livre introuvable"
-        action={<Link to="/livres">Mes livres</Link>}
-      >
-        Ce livre n'existe pas, ou plus.
-      </Banniere>
+      <div style={{ padding: "var(--espace-12) var(--espace-4)" }}>
+        <EtatVide
+          titre="Livre introuvable"
+          action={<Link to="/livres">Retrouver mes livres</Link>}
+        >
+          Ce livre n'existe pas, ou plus.
+        </EtatVide>
+      </div>
     );
   }
 
