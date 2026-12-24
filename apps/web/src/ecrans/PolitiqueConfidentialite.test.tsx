@@ -58,12 +58,12 @@ describe("PolitiqueConfidentialite", () => {
     expect(page).toContain("photospicker.mediaitems.readonly");
   });
 
-  // ColonneGooglePhotos précharge le script, pour que la fenêtre de Google s'ouvre dans le clic.
-  it("dit que le script de Google se charge dès l'ouverture de l'import", () => {
+  // ColonneGooglePhotos ne charge le script qu'au premier clic.
+  it("dit que le script de Google ne se charge que sur demande", () => {
     expect(page).toContain(
-      "dès l&#x27;ouverture de l&#x27;écran d&#x27;import",
+      "seulement quand vous choisissez « Depuis Google Photos »",
     );
-    expect(page).not.toContain("seulement à ce moment-là");
+    expect(page).not.toContain("dès l&#x27;ouverture");
   });
 
   it("cite les destinataires, l'hébergement à Paris et les transferts hors UE", () => {

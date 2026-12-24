@@ -19,8 +19,14 @@ export function googleConfigure() {
   return Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 }
 
-// Chargé une seule fois, à la première demande. L'appelant peut le précharger pour que
-// la fenêtre de consentement s'ouvre dans le geste du clic, sans être bloquée.
+// Vrai si la fenêtre de consentement peut s'ouvrir tout de suite, dans le geste du clic.
+export function scriptGooglePret() {
+  return Boolean(window.google);
+}
+
+// Chargé une seule fois, et seulement à la demande de l'utilisateur : ce chargement donne son
+// adresse IP à Google. Il précède le clic qui ouvre la fenêtre de consentement : après une
+// attente réseau, le navigateur pourrait la bloquer.
 export function chargerScriptGoogle() {
   scriptCharge ??= new Promise<void>((fin, echec) => {
     const balise = document.createElement("script");

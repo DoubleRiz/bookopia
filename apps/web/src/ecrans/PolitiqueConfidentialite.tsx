@@ -83,10 +83,10 @@ export function PolitiqueConfidentialite() {
           <ul>
             <li>
               Le script d'identification de Google (accounts.google.com) est
-              chargé dès l'ouverture de l'écran d'import, pour que la fenêtre de
-              Google puisse s'ouvrir quand vous cliquez. Google reçoit alors
-              votre adresse IP et des informations sur votre navigateur, même si
-              vous importez depuis votre appareil.
+              chargé seulement quand vous choisissez « Depuis Google Photos ».
+              Google reçoit alors votre adresse IP et des informations sur votre
+              navigateur. Si vous importez depuis votre appareil, il ne reçoit
+              rien.
             </li>
             <li>
               Si vous vous connectez, Bookopia demande l'autorisation
