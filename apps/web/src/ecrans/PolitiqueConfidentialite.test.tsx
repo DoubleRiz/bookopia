@@ -38,6 +38,12 @@ describe("PolitiqueConfidentialite", () => {
     expect(page).toContain("consentement");
   });
 
+  // Les journaux protègent les comptes : ce n'est pas l'exécution du service, donc une base à part.
+  it("donne la base légale des journaux de connexion", () => {
+    expect(page).toContain("intérêt légitime");
+    expect(page).toContain("art. 6.1.f");
+  });
+
   it("indique la durée de conservation", () => {
     expect(page).toContain("Durée de conservation");
     expect(page).toContain("suppression");
@@ -47,6 +53,14 @@ describe("PolitiqueConfidentialite", () => {
     expect(page).toContain("Import depuis Google Photos");
     expect(page).toContain("adresse IP");
     expect(page).toContain("photospicker.mediaitems.readonly");
+  });
+
+  // ColonneGooglePhotos précharge le script, pour que la fenêtre de Google s'ouvre dans le clic.
+  it("dit que le script de Google se charge dès l'ouverture de l'import", () => {
+    expect(page).toContain(
+      "dès l&#x27;ouverture de l&#x27;écran d&#x27;import",
+    );
+    expect(page).not.toContain("seulement à ce moment-là");
   });
 
   it("cite les destinataires, l'hébergement à Paris et les transferts hors UE", () => {
