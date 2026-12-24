@@ -53,11 +53,13 @@ export const REGLE_MOT_DE_PASSE =
 // Codes de Supabase Auth que le Créateur peut corriger. Un email inconnu et un mot de passe faux
 // donnent le même code : le message ne révèle pas si le compte existe.
 const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
-  invalid_credentials: { message: "Email ou mot de passe incorrect" },
+  invalid_credentials: { message: "Adresse e-mail ou mot de passe incorrect" },
   user_already_exists: {
-    champs: { email: ["Un compte existe déjà avec cet email"] },
+    champs: { email: ["Un compte existe déjà avec cette adresse e-mail"] },
   },
-  email_exists: { champs: { email: ["Un compte existe déjà avec cet email"] } },
+  email_exists: {
+    champs: { email: ["Un compte existe déjà avec cette adresse e-mail"] },
+  },
   email_address_invalid: { champs: { email: ["Adresse e-mail invalide"] } },
   // Le message donne la règle du projet hébergé (password_requirements, BK-119), que le front ne
   // vérifie pas : le local en est dispensé pour les comptes des e2e. La protection contre les mots

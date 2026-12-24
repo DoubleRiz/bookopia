@@ -132,7 +132,7 @@ test("le Créateur qui a oublié son mot de passe en choisit un nouveau depuis l
 
   const avecAncien = await seConnecter(browser, email, MOT_DE_PASSE);
   await expect(avecAncien.page.getByRole("alert")).toHaveText(
-    "Email ou mot de passe incorrect",
+    "Adresse e-mail ou mot de passe incorrect",
   );
   await avecAncien.contexte.close();
 
