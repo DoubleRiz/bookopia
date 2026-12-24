@@ -114,20 +114,26 @@ export function PolitiqueConfidentialite() {
         <section>
           <h2>Durée de conservation</h2>
           <p>
-            Vos données sont conservées jusqu'à leur suppression par vous. La
-            suppression de votre compte efface vos livres, vos photos et vos
-            PDF.
+            Vos données sont conservées jusqu'à ce que vous les supprimiez, ou
+            jusqu'à la suppression de votre compte s'il est inactif. La
+            suppression du compte efface vos livres, vos photos et vos PDF.
           </p>
-          <p>
-            Un compte resté deux ans sans connexion est supprimé, après un
-            e-mail d'avertissement. Cette suppression est faite à la main par
-            l'éditeur : elle n'est pas automatique.
-          </p>
-          <p>
-            Une sauvegarde faite avant la suppression de votre compte contient
-            encore vos données. Elle est remplacée dans les 30 jours qui suivent
-            cette suppression.
-          </p>
+          <ul>
+            <li>
+              Comptes inactifs : l'éditeur supprime lui-même, après un e-mail
+              d'avertissement, les comptes restés deux ans sans utilisation.
+            </li>
+            <li>
+              Sauvegardes : une sauvegarde faite avant une suppression (compte,
+              livre ou photo) contient encore les données effacées. Elle est
+              supprimée au plus tard 30 jours après.
+            </li>
+            <li>
+              Connexions : Supabase garde le journal des connexions 24 heures.
+              Vos sessions sont effacées quand vous vous déconnectez ou quand
+              votre compte est supprimé.
+            </li>
+          </ul>
         </section>
 
         <section>
@@ -178,8 +184,9 @@ export function PolitiqueConfidentialite() {
               l'intérêt légitime.
             </li>
             <li>
-              Vous retirez votre consentement à l'accès à Google Photos depuis
-              votre compte Google.
+              Vous retirez à tout moment votre consentement à l'accès à Google
+              Photos depuis votre compte Google. Les photos déjà importées
+              restent dans vos livres jusqu'à ce que vous les supprimiez.
             </li>
             <li>
               Pour l'accès, la portabilité, la limitation, l'opposition ou la
