@@ -50,6 +50,15 @@ describe("PolitiqueConfidentialite", () => {
   it("indique la durée de conservation", () => {
     expect(page).toContain("Durée de conservation");
     expect(page).toContain("suppression");
+    expect(page).toContain("deux ans sans utilisation");
+    expect(page).toContain("e-mail d&#x27;avertissement");
+    expect(page).toContain("journal des connexions 24 heures");
+  });
+
+  // Une sauvegarde manuelle survit à la suppression du compte : le Créateur doit le savoir.
+  it("dit ce que deviennent les données dans les sauvegardes", () => {
+    expect(page).toContain("contient encore les données effacées");
+    expect(page).toContain("supprimée au plus tard 30 jours après");
   });
 
   it("explique ce que Google reçoit à l'import", () => {
@@ -82,6 +91,10 @@ describe("PolitiqueConfidentialite", () => {
     expect(page).toContain("Vos droits");
     expect(page).toContain("portabilité");
     expect(page).toContain("espace personnel");
+    expect(page).toContain("limitation");
+    expect(page).toContain("opposition");
+    expect(page).toContain("retirez à tout moment votre consentement");
+    expect(page).toContain("décision automatisée");
   });
 
   it("a un seul titre principal et un seul main", () => {
