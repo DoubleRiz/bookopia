@@ -109,8 +109,35 @@
 /* Mini-badge du design system : attention entre 150 et 300 DPI, erreur en dessous. */
 .pastille {
   position: absolute;
+  display: flex;
   transform: translateY(-100%);
   pointer-events: none;
+  container-type: inline-size;
+}
+
+.libelleCourt {
+  display: none;
+}
+
+/* Largeur du badge avec son libellé long, selon le niveau. */
+@container (max-width: 210px) {
+  .pastille.faible .libelleLong {
+    display: none;
+  }
+
+  .pastille.faible .libelleCourt {
+    display: inline;
+  }
+}
+
+@container (max-width: 110px) {
+  .pastille.moyen .libelleLong {
+    display: none;
+  }
+
+  .pastille.moyen .libelleCourt {
+    display: inline;
+  }
 }
 
 /* Les poignées d'un cadre texte sélectionné : un carré de taille fixe à l'écran. */
