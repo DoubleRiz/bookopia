@@ -24,6 +24,10 @@ test("le Créateur feuillette l'aperçu des modèles et part d'un livre vierge",
     apercu.getByRole("button", { name: "Précédente" }),
   ).toBeDisabled();
 
+  // Le thème reste lié au livre : l'encart ne parle pas de copie.
+  await expect(creation.getByText("Ce que contiendra le livre")).toBeVisible();
+  await expect(creation.getByText(/copié/)).toHaveCount(0);
+
   await apercu.getByRole("button", { name: "Suivante" }).click();
   await expect(apercu.getByText("Pages 2 et 3 · 2 sur 12")).toBeVisible();
 
