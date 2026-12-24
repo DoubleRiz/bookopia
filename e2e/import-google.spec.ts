@@ -31,21 +31,29 @@ test("le script de Google ne se charge qu'à la demande du Créateur", async ({
   const depuisGoogle = fenetre.getByRole("button", {
     name: /Depuis Google Photos/,
   });
-  await expect(depuisGoogle).toContainText("Google recevra votre adresse IP");
+  await expect(
+    fenetre.getByText("Google recevra votre adresse IP"),
+  ).toBeVisible();
+  await expect(
+    fenetre.getByRole("link", { name: /Politique de confidentialité/ }),
+  ).toHaveAttribute("href", "/politique-de-confidentialite");
   expect(chargements).toBe(0);
 
   await depuisGoogle.click();
   await expect(fenetre.getByRole("alert")).toBeVisible();
-  const reessayer = fenetre.getByRole("button", { name: "Réessayer" });
-  await reessayer.click();
+  await expect(depuisGoogle).toBeFocused();
+  await depuisGoogle.click();
   await expect.poll(() => chargements).toBe(2);
   await expect(fenetre.getByRole("alert")).toBeVisible();
-  await reessayer.click();
+  await depuisGoogle.click();
 
   const connexion = fenetre.getByRole("button", {
     name: /Se connecter à Google Photos/,
   });
-  await expect(connexion).toBeVisible();
+  // Le même bouton garde le focus, et un lecteur d'écran apprend qu'un second clic est attendu.
+  await expect(connexion).toBeFocused();
+  await expect(fenetre.getByRole("status")).toContainText("prêt");
+  await expect(fenetre.getByRole("alert")).toBeHidden();
   expect(chargements).toBe(3);
   expect(page.context().pages()).toHaveLength(1);
 

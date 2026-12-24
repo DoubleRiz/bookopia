@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router";
 import { Bouton } from "../composants/Bouton";
 import {
   chargerScriptGoogle,
@@ -36,8 +37,8 @@ export type SelectionGoogle = {
 };
 
 type Etat =
-  // Script de Google absent : rien n'est encore parti chez Google.
-  | { nom: "repos" }
+  // Script de Google absent. `erreur` : le dernier chargement a échoué, le bouton le relance.
+  | { nom: "repos"; erreur?: string }
   | { nom: "chargement" }
   // Script chargé : le prochain clic peut ouvrir une fenêtre.
   | { nom: "pret" }
@@ -87,8 +88,16 @@ const TITRES_ZONE = {
 
 const AIDES_ZONE = {
   repos: "Google recevra votre adresse IP.",
-  chargement: "",
+  chargement: "Google recevra votre adresse IP.",
   pret: "Une fenêtre Google va s'ouvrir.",
+};
+
+// Le changement de texte du bouton n'est pas toujours relu : un lecteur d'écran doit apprendre
+// autrement qu'un second clic est attendu.
+const ANNONCES_ZONE = {
+  repos: "",
+  chargement: "Chargement de Google Photos…",
+  pret: "Google Photos est prêt. Activez de nouveau le bouton pour continuer.",
 };
 
 // Colonne de droite de E5 : le choix des photos se fait chez Google, dans une fenêtre que
@@ -103,6 +112,7 @@ export function ColonneGooglePhotos({
   const controleur = useRef<AbortController | null>(null);
   const fenetre = useRef<Window | null>(null);
   const configure = googleConfigure();
+  const idAide = useId();
 
   useEffect(
     () => () => {
@@ -131,7 +141,7 @@ export function ColonneGooglePhotos({
       await chargerScriptGoogle();
       setEtat({ nom: "pret" });
     } catch (erreur) {
-      setEtat({ nom: "erreur", message: messageDErreur(erreur) });
+      setEtat({ nom: "repos", erreur: messageDErreur(erreur) });
     }
   };
 
@@ -211,16 +221,33 @@ export function ColonneGooglePhotos({
       {(etat.nom === "repos" ||
         etat.nom === "chargement" ||
         etat.nom === "pret") && (
-        <button
-          type="button"
-          className={styles.zone}
-          aria-disabled={etat.nom === "chargement" || undefined}
-          onClick={etat.nom === "chargement" ? undefined : avancer}
-        >
-          <img className={styles.zoneIcone} src={logoGooglePhotos} alt="" />
-          <span className={styles.zoneTitre}>{TITRES_ZONE[etat.nom]}</span>
-          <span className={styles.zoneAide}>{AIDES_ZONE[etat.nom]}</span>
-        </button>
+        <>
+          {etat.nom === "repos" && etat.erreur && (
+            <span className={styles.erreurColonne} role="alert">
+              {etat.erreur}
+            </span>
+          )}
+          <button
+            type="button"
+            className={styles.zone}
+            aria-describedby={idAide}
+            aria-disabled={etat.nom === "chargement" || undefined}
+            onClick={etat.nom === "chargement" ? undefined : avancer}
+          >
+            <img className={styles.zoneIcone} src={logoGooglePhotos} alt="" />
+            <span className={styles.zoneTitre}>{TITRES_ZONE[etat.nom]}</span>
+          </button>
+          <span className={styles.annonce} role="status">
+            {ANNONCES_ZONE[etat.nom]}
+          </span>
+          {/* Nouvel onglet : quitter l'écran perdrait les fichiers déjà choisis. */}
+          <p className={styles.zoneAide}>
+            <span id={idAide}>{AIDES_ZONE[etat.nom]}</span>{" "}
+            <Link to="/politique-de-confidentialite" target="_blank">
+              Politique de confidentialité (nouvel onglet)
+            </Link>
+          </p>
+        </>
       )}
       {etat.nom === "connexion" && (
         <Bouton type="button" disabled enCours>
@@ -253,7 +280,7 @@ export function ColonneGooglePhotos({
           <span className={styles.erreurColonne} role="alert">
             {etat.message}
           </span>
-          <Bouton type="button" onClick={avancer}>
+          <Bouton type="button" onClick={() => void choisir()}>
             Réessayer
           </Bouton>
         </>
