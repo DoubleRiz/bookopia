@@ -148,8 +148,7 @@ export function Accueil() {
             </div>
             <span className={styles.reassurance}>
               <span className={styles.pastille} />
-              Compte requis pour composer un livre · aucune carte bancaire avant
-              l'impression
+              Compte requis pour composer un livre · gratuit
             </span>
           </div>
 
