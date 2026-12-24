@@ -169,6 +169,16 @@ export function Inscription() {
           Créer mon compte
         </Bouton>
       </Form>
+      {/* RGPD, art. 13 : information au moment de la collecte. Pas de case à cocher : la base
+          légale est l'exécution du service, pas le consentement. */}
+      <p className={styles.sousTitre}>
+        Vos données servent à créer votre compte et vos livres. Pour en savoir
+        plus, lisez la{" "}
+        <Link to="/politique-de-confidentialite">
+          politique de confidentialité
+        </Link>
+        .
+      </p>
     </EcranVisiteur>
   );
 }

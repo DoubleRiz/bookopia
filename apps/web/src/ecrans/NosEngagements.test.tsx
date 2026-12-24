@@ -17,6 +17,15 @@ describe("NosEngagements", () => {
     },
   );
 
+  // envoyer.ts enregistre prise_le et nom_fichier_origine : la page ne doit pas dire le contraire.
+  it("dit ce qui est retiré des photos et ce qui est enregistré", () => {
+    expect(page).toContain("le lieu de prise de vue n&#x27;est jamais envoyé");
+    expect(page).toContain(
+      "La date de prise de vue et le nom du fichier sont enregistrés",
+    );
+    expect(page).not.toContain("autres métadonnées");
+  });
+
   // La référence RGAA est une cible : la déclaration donne le résultat réel de l'audit.
   it("renvoie à la déclaration d'accessibilité", () => {
     expect(page).toContain('href="/accessibilite"');

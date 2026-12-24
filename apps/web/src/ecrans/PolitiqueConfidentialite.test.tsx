@@ -26,9 +26,12 @@ describe("PolitiqueConfidentialite", () => {
     expect(page).toContain("date de prise de vue");
   });
 
-  // supabase-js garde la session dans le localStorage, et Supabase Auth journalise chaque connexion.
+  // supabase-js garde la session dans le localStorage, supabase.ts une marque de réinitialisation
+  // dans le sessionStorage, et Supabase Auth journalise chaque connexion.
   it("dit ce que le navigateur garde et ce que la connexion enregistre", () => {
     expect(page).toContain("session de connexion");
+    expect(page).toContain("trois choses");
+    expect(page).toContain("si vous réinitialisez");
     expect(page).toContain("adresse IP");
   });
 

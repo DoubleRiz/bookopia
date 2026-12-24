@@ -32,7 +32,7 @@ const ENGAGEMENTS: {
     titre: "Vos photos restent les vôtres",
     points: [
       "Aucun traceur publicitaire, aucune mesure d'audience.",
-      "Vos photos sont réencodées dans votre navigateur : le lieu de prise de vue et les autres métadonnées ne sont jamais envoyés.",
+      "Vos photos sont réencodées dans votre navigateur : le lieu de prise de vue n'est jamais envoyé. La date de prise de vue et le nom du fichier sont enregistrés avec chaque photo.",
       "Vos livres ne sont visibles que par vous.",
     ],
     teinte: styles.beurre,
