@@ -32,12 +32,14 @@ export function chargerScriptGoogle() {
     const balise = document.createElement("script");
     balise.src = SCRIPT;
     balise.async = true;
-    balise.onload = () => fin();
-    balise.onerror = () => {
+    const echouer = () => {
       scriptCharge = null;
       balise.remove();
       echec(new ErreurConnexionGoogle());
     };
+    // Un bloqueur de contenu peut servir un script vide : il se charge, mais sans Google.
+    balise.onload = () => (scriptGooglePret() ? fin() : echouer());
+    balise.onerror = echouer;
     document.head.append(balise);
   });
   return scriptCharge;

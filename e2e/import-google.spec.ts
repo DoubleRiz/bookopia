@@ -16,13 +16,12 @@ test("le script de Google ne se charge qu'à la demande du Créateur", async ({
   let chargements = 0;
   await page.context().route("https://accounts.google.com/**", (route) => {
     chargements += 1;
-    // Première tentative coupée : on vérifie aussi la reprise.
-    return chargements === 1
-      ? route.abort()
-      : route.fulfill({
-          contentType: "text/javascript",
-          body: SCRIPT_SIMULE,
-        });
+    // D'abord une coupure, puis un script vidé par un bloqueur : on vérifie aussi la reprise.
+    if (chargements === 1) return route.abort();
+    return route.fulfill({
+      contentType: "text/javascript",
+      body: chargements === 2 ? "" : SCRIPT_SIMULE,
+    });
   });
 
   // Un import depuis l'appareil ne contacte pas Google.
@@ -37,13 +36,17 @@ test("le script de Google ne se charge qu'à la demande du Créateur", async ({
 
   await depuisGoogle.click();
   await expect(fenetre.getByRole("alert")).toBeVisible();
-  await fenetre.getByRole("button", { name: "Réessayer" }).click();
+  const reessayer = fenetre.getByRole("button", { name: "Réessayer" });
+  await reessayer.click();
+  await expect.poll(() => chargements).toBe(2);
+  await expect(fenetre.getByRole("alert")).toBeVisible();
+  await reessayer.click();
 
   const connexion = fenetre.getByRole("button", {
     name: /Se connecter à Google Photos/,
   });
   await expect(connexion).toBeVisible();
-  expect(chargements).toBe(2);
+  expect(chargements).toBe(3);
   expect(page.context().pages()).toHaveLength(1);
 
   const consentement = page.waitForEvent("popup");
