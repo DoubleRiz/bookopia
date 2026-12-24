@@ -74,8 +74,9 @@ export function PolitiqueConfidentialite() {
         <section>
           <h2>Import depuis Google Photos</h2>
           <p>
-            Cet import est facultatif et repose sur votre consentement : il ne
-            démarre que si vous cliquez pour vous connecter à Google.
+            Cet import est facultatif. La connexion à Google et l'accès à vos
+            photos reposent sur votre consentement : ils n'ont lieu que si vous
+            cliquez pour vous connecter.
           </p>
           <ul>
             <li>
@@ -86,9 +87,9 @@ export function PolitiqueConfidentialite() {
               vous importez depuis votre appareil.
             </li>
             <li>
-              Si vous vous connectez, Bookopia demande l'autorisation «
-              photospicker.mediaitems.readonly » : lire les seules photos que
-              vous choisissez dans le sélecteur de Google.
+              Si vous vous connectez, Bookopia demande l'autorisation
+              {" «\u00a0photospicker.mediaitems.readonly\u00a0» "}: lire les
+              seules photos que vous choisissez dans le sélecteur de Google.
             </li>
             <li>
               Google sait quelles photos vous sélectionnez. Il ne reçoit aucune

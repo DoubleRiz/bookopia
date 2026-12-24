@@ -46,7 +46,7 @@ import styles from "./NouveauLivre.module.css";
 
 const TITRE_PAR_DEFAUT = "Livre sans titre";
 const SOUS_TITRE =
-  "Le modèle sert de point de départ : votre livre n'en dépend plus ensuite.";
+  "Le modèle sert de point de départ : vous pourrez tout modifier ensuite.";
 
 const PHOTOS_APERCU = photosParId(PHOTOS_EXEMPLE);
 
