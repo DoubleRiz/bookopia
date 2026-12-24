@@ -866,3 +866,14 @@
   margin: 0 0 var(--espace-3);
   font-size: 1rem;
 }
+
+/* Sur mobile, les trois actions du cadre tiennent sur une ligne. */
+@media (width < 600px) {
+  .barreOutils:has(button) {
+    flex-wrap: nowrap;
+  }
+
+  .barreOutils button {
+    padding-inline: 10px;
+  }
+}

@@ -245,3 +245,19 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* Sur mobile, le nom du PDF s'affiche en entier et « Télécharger » passe dessous. */
+@media (width < 600px) {
+  .fichier {
+    flex-wrap: wrap;
+  }
+
+  .fichier .texteLigne {
+    flex-basis: calc(100% - 40px - var(--espace-3));
+  }
+
+  .nom {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
