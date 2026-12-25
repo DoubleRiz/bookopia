@@ -26,6 +26,12 @@ describe("NosEngagements", () => {
     expect(page).not.toContain("autres métadonnées");
   });
 
+  // La politique de confidentialité supprime les comptes inactifs : la promesse le dit aussi.
+  it("promet de ne rien supprimer, sauf un compte inactif", () => {
+    expect(page).toContain("sans un geste explicite de votre part, sauf");
+    expect(page).toContain("deux ans sans utilisation");
+  });
+
   // La référence RGAA est une cible : la déclaration donne le résultat réel de l'audit.
   it("renvoie à la déclaration d'accessibilité", () => {
     expect(page).toContain('href="/accessibilite"');

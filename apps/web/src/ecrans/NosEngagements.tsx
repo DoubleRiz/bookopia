@@ -34,6 +34,7 @@ const ENGAGEMENTS: {
       "Aucun traceur publicitaire, aucune mesure d'audience.",
       "Vos photos sont réencodées dans votre navigateur : le lieu de prise de vue n'est jamais envoyé. La date de prise de vue et le nom du fichier sont enregistrés avec chaque photo.",
       "Vos livres ne sont visibles que par vous.",
+      "Rien n'est supprimé sans un geste explicite de votre part, sauf un compte resté deux ans sans utilisation, après un e-mail d'avertissement.",
     ],
     teinte: styles.beurre,
   },
