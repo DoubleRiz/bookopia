@@ -146,10 +146,6 @@ export function Accueil() {
                 Choisir un modèle
               </LienBouton>
             </div>
-            <span className={styles.reassurance}>
-              <span className={styles.pastille} />
-              Compte requis pour composer un livre · gratuit
-            </span>
           </div>
 
           <div className={styles.illustration} aria-hidden="true">
@@ -190,10 +186,6 @@ export function Accueil() {
               </li>
             ))}
           </ol>
-          <p className={styles.promesse}>
-            <span className={styles.pastilleCta} />
-            Rien n'est supprimé sans un geste explicite de votre part.
-          </p>
         </section>
 
         <section id="catalogue" className={styles.catalogue}>

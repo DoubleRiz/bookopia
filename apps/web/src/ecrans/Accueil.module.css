@@ -100,35 +100,6 @@
   margin-top: var(--espace-1);
 }
 
-.reassurance,
-.promesse {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espace-2);
-}
-
-.reassurance {
-  color: var(--couleur-texte-secondaire);
-  font-size: var(--taille-petit);
-  line-height: 1.4;
-}
-
-.pastille,
-.pastilleCta {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.pastille {
-  background: var(--couleur-pastille-succes);
-}
-
-.pastilleCta {
-  background: var(--couleur-cta);
-}
-
 .illustration {
   position: relative;
   height: 500px;
@@ -290,14 +261,6 @@
   font-size: var(--taille-corps);
   line-height: var(--interligne-corps);
   text-wrap: pretty;
-}
-
-.promesse {
-  align-self: center;
-  margin: 0;
-  color: var(--couleur-texte-corps);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 /* Catalogue : « Essayer » mène à l'inscription en gardant le modèle choisi. */
