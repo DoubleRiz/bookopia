@@ -21,6 +21,7 @@ import { Champ } from "../composants/Champ";
 import {
   erreurDeFormulaire,
   erreursDeValidation,
+  REGLE_MOT_DE_PASSE,
   type ResultatFormulaire,
   texteDuChamp,
 } from "../session";
@@ -156,10 +157,11 @@ function NouveauMotDePasse() {
           name="motDePasse"
           type="password"
           autoComplete="new-password"
-          placeholder={`${LONGUEUR_MIN_MOT_DE_PASSE} caractères minimum`}
           required
           minLength={LONGUEUR_MIN_MOT_DE_PASSE}
           maxLength={LONGUEUR_MAX_MOT_DE_PASSE}
+          // Le refus redonne la règle : l'aide s'efface pour ne pas la dire deux fois.
+          aide={resultat?.champs?.motDePasse ? undefined : REGLE_MOT_DE_PASSE}
           erreurs={resultat?.champs?.motDePasse}
         />
         <Bouton type="submit" taille="grand" enCours={enCours}>

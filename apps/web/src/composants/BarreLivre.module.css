@@ -163,6 +163,11 @@
     gap: var(--espace-2);
   }
 
+  /* Empilé, un titre long se coupe à la largeur de l'écran au lieu de le faire défiler. */
+  .titre {
+    max-width: 100%;
+  }
+
   .actions,
   .etapes {
     grid-column: 1;

@@ -29,7 +29,18 @@
   font-weight: 700;
 }
 
+/* Collées au bas de la fenêtre : « Créer le livre » reste visible quand l'aperçu dépasse l'écran.
+   Les marges négatives couvrent celles de la modale. */
 .actions {
+  --marge-modale: var(--espace-8);
+
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--marge-modale)) calc(-1 * var(--marge-modale));
+  padding: var(--espace-4) var(--marge-modale);
+  border-top: 1px solid var(--couleur-lavande-pale);
+  background: var(--couleur-fond);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -49,9 +60,30 @@
   gap: var(--espace-4);
 }
 
+/* Un champ atteint au clavier ne se cache pas derrière les actions. */
+.formulaire :is(input, button) {
+  scroll-margin-block: calc(var(--espace-12) * 2);
+}
+
 @media (width < 600px) {
+  .actions {
+    --marge-modale: var(--espace-6);
+  }
+
+  /* Les deux boutons tiennent alors sur une ligne : la barre cache moins le formulaire. */
+  .note {
+    display: none;
+  }
+
   .grilleChargement {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--espace-3);
+  }
+}
+
+/* Les deux boutons repassent sur deux lignes : la barre est plus haute. */
+@media (width < 360px) {
+  .formulaire :is(input, button) {
+    scroll-margin-block: calc(var(--espace-12) * 3);
   }
 }

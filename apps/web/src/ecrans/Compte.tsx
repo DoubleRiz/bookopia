@@ -92,7 +92,7 @@ export function Compte() {
             required
             maxLength={LONGUEUR_MAX_NOM}
             defaultValue={profil.nom_affichage}
-            aide="Affiché dans l'en-tête de vos pages."
+            aide="Son initiale s'affiche dans l'en-tête de vos pages."
             erreurs={resultat?.champs?.nomAffichage}
           />
           <div className={styles.actions}>

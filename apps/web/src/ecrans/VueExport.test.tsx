@@ -119,6 +119,15 @@ describe("VueExport", () => {
     expect(html).toContain('href="http://pdf/1"');
   });
 
+  it("disponible : une seule carte pour le PDF", () => {
+    const html = rendre({
+      etat: "disponible",
+      urlDuPdf: "http://pdf/1",
+      aJour: true,
+    });
+    expect(html.match(/<h3[^>]*>PDF<\/h3>/g)).toHaveLength(1);
+  });
+
   it("disponible mais le livre a changé depuis", () => {
     const html = rendre({
       etat: "disponible",

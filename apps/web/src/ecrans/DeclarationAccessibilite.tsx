@@ -92,7 +92,8 @@ export function DeclarationAccessibilite() {
           <h3>Environnement de test</h3>
           <p>
             Chromium sur macOS, au clavier, en 1280, 640 et 320 pixels de large.
-            Aucun test n'a encore été fait avec un lecteur d'écran.
+            L'éditeur a été essayé avec VoiceOver, sans audit complet au lecteur
+            d'écran.
           </p>
           <h3>Outils</h3>
           <p>

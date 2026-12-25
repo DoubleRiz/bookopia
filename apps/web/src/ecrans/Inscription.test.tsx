@@ -22,6 +22,12 @@ describe("Inscription", () => {
     expect(apresFormulaire).toContain('href="/politique-de-confidentialite"');
   });
 
+  it("donne la règle complète du mot de passe avant l'envoi", () => {
+    expect(page).toContain(
+      "8 caractères minimum, dont une minuscule, une majuscule et un chiffre",
+    );
+  });
+
   // La base légale est l'exécution du service : aucun consentement à recueillir.
   it("ne demande pas de case à cocher", () => {
     expect(page).not.toContain('type="checkbox"');

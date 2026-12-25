@@ -135,6 +135,7 @@ type Avertissement = {
   emplacement: Emplacement;
   niveau: "moyen" | "faible";
   libelle: string;
+  libelleCourt: string;
   detail?: string;
 };
 
@@ -166,26 +167,39 @@ function avertissementDe(
       niveau === "faible"
         ? "Qualité insuffisante pour l'impression"
         : "Qualité moyenne",
+    libelleCourt: niveau === "faible" ? "Floue" : "Moyenne",
     detail: `${Math.round(dpi)} DPI`,
   };
 }
 
 // La pastille est en HTML, posée sur le dessin en pourcentages : son texte garde une taille
 // lisible quelle que soit l'échelle de la double page.
-function Pastille({ emplacement, niveau, libelle, detail }: Avertissement) {
+// Elle prend la largeur de son cadre : le libellé court remplace le long quand il n'y tient pas.
+function Pastille({
+  emplacement,
+  niveau,
+  libelle,
+  libelleCourt,
+  detail,
+}: Avertissement) {
   return (
-    <Badge
-      tonalite={niveau === "faible" ? "erreur" : "attention"}
-      mini
-      className={styles.pastille}
+    <div
+      className={[styles.pastille, styles[niveau]].join(" ")}
       style={{
         left: `${((emplacement.x + 2) / LARGEUR_DOUBLE_PAGE_MM) * 100}%`,
         top: `${((emplacement.y + emplacement.hauteur - 2) / HAUTEUR_DOUBLE_PAGE_MM) * 100}%`,
+        width: `${((emplacement.largeur - 4) / LARGEUR_DOUBLE_PAGE_MM) * 100}%`,
       }}
-      title={detail}
     >
-      {libelle}
-    </Badge>
+      <Badge
+        tonalite={niveau === "faible" ? "erreur" : "attention"}
+        mini
+        title={detail}
+      >
+        <span className={styles.libelleLong}>{libelle}</span>
+        <span className={styles.libelleCourt}>{libelleCourt}</span>
+      </Badge>
+    </div>
   );
 }
 
@@ -342,7 +356,12 @@ function avertissementTexte(
 ): Avertissement | null {
   const affiche = texteAffiche(emplacement, habillage);
   return affiche.etat === "ecrit" && affiche.dispose.deborde
-    ? { emplacement, niveau: "faible", libelle: "Texte coupé à l'impression" }
+    ? {
+        emplacement,
+        niveau: "faible",
+        libelle: "Texte coupé à l'impression",
+        libelleCourt: "Coupé",
+      }
     : null;
 }
 
