@@ -81,6 +81,16 @@ function rendre(
   );
 }
 
+// Miniatures, gabarits, thèmes et modèles posent le dessin dans un bouton ou une étiquette :
+// le validateur du W3C y refuse <figure> et <div> (RGAA 8.2).
+describe("DoublePage sans interaction", () => {
+  it("ne contient que du contenu de phrase", () => {
+    const html = rendre([emplacement({})]);
+    expect(html).not.toMatch(/<(figure|figcaption|div|p)\b/);
+    expect(html).toContain('role="img"');
+  });
+});
+
 describe("libelleDoublePage", () => {
   it("nomme la couverture et la 4e", () => {
     expect(libelleDoublePage("couverture", null)).toBe("Couverture");

@@ -27,7 +27,7 @@
 }
 
 /* Le libellé de la double page est dit par la ligne de navigation : la légende du dessin se tait. */
-.apercu figcaption {
+.apercu [data-legende] {
   display: none;
 }
 

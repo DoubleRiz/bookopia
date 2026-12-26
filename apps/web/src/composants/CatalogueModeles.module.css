@@ -56,7 +56,7 @@
   flex: 1;
 }
 
-.dessin figcaption {
+.dessin [data-legende] {
   display: none;
 }
 

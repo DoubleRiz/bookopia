@@ -294,7 +294,7 @@
   border-radius: var(--rayon-champ);
 }
 
-.miniature figcaption {
+.miniature [data-legende] {
   font-size: 12px;
 }
 
@@ -734,7 +734,7 @@
 }
 
 /* L'aperçu est un dessin du gabarit, pas une page du livre : pas de libellé « Pages n et n + 1 ». */
-.apercuGabarit figcaption {
+.apercuGabarit [data-legende] {
   display: none;
 }
 
