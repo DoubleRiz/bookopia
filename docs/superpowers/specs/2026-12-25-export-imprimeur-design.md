@@ -85,7 +85,9 @@ Aucun changement. Un export d'avant ce travail se reconnaît à l'absence de `{c
 3. **`apps/web`** : `exporter`, API, E9, numéros dans `DoublePage`.
 4. **e2e** : `premier-pdf.spec.ts` vérifie les deux fichiers, le nombre de pages et les TrimBox.
 
-Contrôle visuel des deux PDF par `pdftoppm` : photo qui traverse le pli, numéros, couverture.
+Contrôle visuel des deux PDF : photo qui traverse le pli, numéros, couverture.
+
+Corrigé au passage, car les numéros en dépendent : EB Garamond italique perdait des lettres dans le PDF. Ses glyphes de longueur impaire décalaient le sous-ensemble de fontkit ; le fichier de police est complété d'octets nuls, et un test le vérifie pour toutes les polices.
 
 ## Hors périmètre
 
