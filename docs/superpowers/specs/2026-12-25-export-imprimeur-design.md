@@ -17,13 +17,12 @@ Aujourd'hui, chaque page du PDF est une double page de 420 × 210 mm avec traits
 | Pages blanches | Une au début, une à la fin de l'intérieur | Deux pages imprimées vides. Sans la première, les pages 2 et 3 ne seraient plus face à face |
 | Nombre de pages | 2N + 2 pour N intérieures, aucun multiple imposé | RG-19 reste retirée : l'imprimeur complète lui-même si sa reliure exige un multiple |
 | Traits de coupe | Retirés des deux PDF. MediaBox = BleedBox, TrimBox posée | Un imprimeur qui voudrait des traits les ajoute depuis la TrimBox |
-| Largeur du dos | Saisie par le Créateur sur E9, en millimètres, d'après l'imprimeur | Une valeur à aller chercher. Écarté : la calculer, l'application ne connaît pas le papier |
-| Contenu du dos | La couleur de fond du thème, sans texte | Pas de titre sur la tranche |
-| Type de couverture | Souple, ou agrafée avec un dos de 0 | Une couverture rigide demande des rabats bien plus larges que 3 mm : hors périmètre |
+| Largeur du dos | Constante `LARGEUR_DOS_MM = 0` : la 4e et la première se touchent | Juste pour un livre agrafé seulement. Un dos collé demande une vraie tranche : à réfléchir plus tard. Écarté : un champ sur E9, qui complique l'application alors que l'éditeur est la priorité |
+| Type de couverture | Souple, agrafée | Une couverture rigide demande des rabats bien plus larges que 3 mm : hors périmètre |
 | Stockage | Une seule clé, deux fichiers : `{cle}.pdf` et `{cle}-couverture.pdf` | Le lien entre les deux tient au nom. Écarté : une seconde colonne de clé, qui obligerait à modifier la purge des orphelins ; elle lit les 36 premiers caractères du nom et reconnaît déjà les deux |
 | Numéro sur une photo | Aucun numéro quand un cadre photo couvre son emplacement | Un livre Généreux n'a presque aucun numéro. Écarté : numéro par-dessus la photo, à la lisibilité variable |
 
-**Écart avec les spécifications fonctionnelles.** E8 y dit : « Pas de tranche, pas de choix souple ou rigide dans le MVP ». Gautier a accepté le 25 décembre 2026 le champ « largeur du dos ». La phrase est à corriger dans Notion, sur son accord.
+Le dos à 0 respecte les spécifications fonctionnelles de E8 : « Pas de tranche, pas de choix souple ou rigide dans le MVP ».
 
 ## Géométrie
 
@@ -41,15 +40,15 @@ Aujourd'hui, chaque page du PDF est une double page de 420 × 210 mm avec traits
 
 ### Couverture
 
-Une seule page, de gauche à droite : fond perdu, 4e, dos, première, fond perdu.
+Une seule page, de gauche à droite : fond perdu, 4e, première, fond perdu.
 
 | Boîte | Taille (mm) |
 |---|---|
-| MediaBox et BleedBox | 426 + dos × 216 |
-| TrimBox | 420 + dos × 210, décalée de 3 mm |
+| MediaBox et BleedBox | 426 × 216 |
+| TrimBox | 420 × 210, décalée de 3 mm |
 
 - La 4e est la moitié gauche (X 0 à 210) de la double page `quatrieme`. La première est la moitié droite (X 210 à 420) de la double page `couverture`.
-- Chaque moitié est découpée au bord du dos : rien n'y déborde.
+- Chaque moitié est découpée au pli : rien ne déborde sur l'autre. La constante du dos s'ajoute entre les deux si elle change un jour.
 - Les deux autres moitiés ne sont pas imprimées. Les gabarits les laissent vides, mais un cadre texte peut y être déplacé : voir les contrôles.
 
 ## Numéros de page
@@ -68,34 +67,29 @@ La police de légende est chargée dès qu'un numéro est dessiné, même si le 
 
 ## Base
 
-Migration : `export.largeur_dos_mm numeric(3,1)`, entre 0 et 50, nullable, et les droits d'insertion et de modification sur cette colonne. Les règles RLS d'`export` ne changent pas.
-
-`null` désigne un export fait avant ce changement : un seul PDF, en doubles pages. E9 propose alors toujours ce fichier au téléchargement, avec la mention « Ancien format, relancez le rendu ».
+Aucun changement. Un export d'avant ce travail se reconnaît à l'absence de `{cle}-couverture.pdf` dans le bucket : E9 propose alors ce seul fichier, avec la mention « Ancien format ».
 
 ## Écran E9
 
-- Champ « Largeur du dos (mm) », avec l'aide : « L'épaisseur du livre fermé. Votre imprimeur la donne selon le papier et le nombre de pages. 0 pour un livre agrafé. » Prérempli avec la valeur du dernier export, sinon 0.
-- Une valeur illisible, négative ou supérieure à 50 affiche une erreur sous le champ et retient l'export. C'est une saisie invalide, pas un contrôle de contenu : RG-16 n'est pas en cause.
-- Deux téléchargements : « {titre} - intérieur.pdf » et « {titre} - couverture.pdf », avec leur taille. La carte rappelle la largeur du dos utilisée.
-- Si le champ diffère de la valeur du dernier export, la carte dit que la couverture est à refaire.
+- Deux téléchargements : « {titre} - intérieur.pdf » et « {titre} - couverture.pdf », avec leur taille.
 - Nouveau contrôle, sans blocage : les cadres texte écrits placés sur une moitié non imprimée de la couverture ou de la 4e, même en partie.
 
 ## Déroulé de l'export
 
-`rendre(livre, { largeur_dos_mm })` rend `{ interieur, couverture }`. `exporter` dépose les deux fichiers, puis écrit la ligne, puis supprime les anciens. Si un dépôt ou l'écriture échoue, les fichiers neufs sont retirés et les anciens PDF restent (RG-21, RG-22). La limite de 50 Mo vaut pour chaque fichier.
+`rendre(livre)` rend `{ interieur, couverture }`. `exporter` dépose les deux fichiers, puis écrit la ligne, puis supprime les anciens. Si un dépôt ou l'écriture échoue, les fichiers neufs sont retirés et les anciens PDF restent (RG-21, RG-22). La limite de 50 Mo vaut pour chaque fichier.
 
 ## Découpage
 
-1. **Base** : migration, pgTAP (bornes, droits, deux Créateurs, purge qui garde les deux fichiers), types générés.
+1. **Base** : un cas pgTAP, la purge des orphelins garde les deux fichiers d'un export.
 2. **`packages/shared`** : `numerosDePage`, rendu de l'intérieur, rendu de la couverture, contrôle des cadres non imprimés.
 3. **`apps/web`** : `exporter`, API, E9, numéros dans `DoublePage`.
 4. **e2e** : `premier-pdf.spec.ts` vérifie les deux fichiers, le nombre de pages et les TrimBox.
 
-Contrôle visuel des deux PDF par `pdftoppm` : photo qui traverse le pli, numéros, dos de 0 et de 8 mm.
+Contrôle visuel des deux PDF par `pdftoppm` : photo qui traverse le pli, numéros, couverture.
 
 ## Hors périmètre
 
-- Couverture rigide, titre sur le dos, choix du papier ou de l'imprimeur.
+- Largeur du dos réglable, titre sur le dos, couverture rigide, choix du papier ou de l'imprimeur.
 - PDF/X et conversion CMJN : l'imprimeur convertit, comme aujourd'hui.
 - Réglage des numéros (position, style, masquage).
 - `docs/architecture.md`, `docs/modele-donnees.md` et `docs/design-system.md` : à mettre à jour sur accord de Gautier.
