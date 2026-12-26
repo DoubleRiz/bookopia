@@ -726,6 +726,7 @@ export function Editeur({
               ) : (
                 <div
                   className={styles.barreOutils}
+                  role="group"
                   aria-label="Cadre sélectionné"
                 >
                   {selection ? (
