@@ -28,7 +28,9 @@ esac
 # Lance la CLI Supabase sur la cible choisie. Ses messages ne s'affichent qu'en cas d'échec.
 cible="${2:-}"
 journal="$(mktemp)"
-trap 'rm -f "$journal"' EXIT
+# Le bash 3.2 de macOS rendrait 0 après un arrêt imprévu : seul le bout du script vaut succès.
+reussi=non
+trap 'code=$?; rm -f "$journal"; [ "$reussi" = oui ] || [ "$code" -ne 0 ] || code=1; exit "$code"' EXIT
 lancer() {
   supabase "$@" --workdir "$depot" ${cible:+"$cible"} 2>"$journal" || {
     cat "$journal" >&2
@@ -60,7 +62,7 @@ comptes_copies="$(awk '/^COPY "auth"."users" /{dedans=1; next} /^\\\.$/{dedans=0
   arreter "$comptes_copies comptes copiés, $comptes_attendus dans la base"
 
 for bucket in photos exports; do
-  echo "Fichiers : $bucket…"
+  echo "Fichiers : ${bucket}…"
   attendus="$(compter "select count(*) from storage.objects where bucket_id = '$bucket'")"
   mkdir "$copie/fichiers/$bucket"
   # La CLI crée elle-même le sous-dossier du bucket dans fichiers/.
@@ -76,3 +78,4 @@ done
 mv "$copie" "$destination/$date_copie"
 echo "Sauvegarde vérifiée ($comptes_copies comptes) : $destination/$date_copie"
 echo "Supprimer les copies de plus de 30 jours (politique de confidentialité)."
+reussi=oui
