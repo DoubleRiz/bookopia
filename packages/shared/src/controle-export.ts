@@ -1,5 +1,5 @@
 import { dpiEffectif, niveauResolution, PLI_MM } from "./cadrage";
-import type { RoleDoublePage } from "./gabarit";
+import type { RoleDoublePage, StyleTexte } from "./gabarit";
 import { type DocumentTexte, estVide } from "./texte-riche";
 
 export type EmplacementAControler = {
@@ -13,6 +13,7 @@ export type EmplacementAControler = {
   cadrage_y: number | null;
   cadrage_zoom: number | null;
   photo: { largeur_px: number; hauteur_px: number } | null;
+  style_texte: StyleTexte | null;
   contenu_texte: DocumentTexte | null;
 };
 
@@ -43,10 +44,12 @@ function sortDeLaCouverture(
 // Ce que le Créateur doit savoir avant de lancer le rendu : les cadres photo sous 150 DPI
 // et ceux restés vides (RG-20). Rien de tout cela ne bloque l'export (RG-16).
 // Un cadre texte vide ne compte pas : un texte absent est un choix valable. Un texte écrit
-// n'est signalé que s'il sort de la couverture imprimée.
+// n'est signalé que s'il sort de la couverture imprimée, et jamais si le thème le masque :
+// il n'est alors dessiné nulle part.
 // Les listes suivent l'ordre reçu, c'est-à-dire celui du livre.
 export function controlerExport(
   doublesPages: DoublePageAControler[],
+  stylesMasques: StyleTexte[],
 ): ControleExport {
   const resultat: ControleExport = {
     faibles: [],
@@ -57,6 +60,8 @@ export function controlerExport(
     for (const emplacement of doublePage.emplacements) {
       if (emplacement.nature !== "photo") {
         if (
+          emplacement.style_texte &&
+          !stylesMasques.includes(emplacement.style_texte) &&
           !estVide(emplacement.contenu_texte) &&
           sortDeLaCouverture(doublePage.role, emplacement)
         ) {

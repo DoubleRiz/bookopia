@@ -1,10 +1,15 @@
 import { documentDepuisTexte } from "./texte-riche";
 import { describe, expect, it } from "vitest";
 import {
-  controlerExport,
+  controlerExport as controler,
   type DoublePageAControler,
   type EmplacementAControler,
 } from "./controle-export";
+
+const controlerExport = (
+  doublesPages: DoublePageAControler[],
+  stylesMasques: Parameters<typeof controler>[1] = [],
+) => controler(doublesPages, stylesMasques);
 
 function emplacement(
   autres: Partial<EmplacementAControler>,
@@ -20,6 +25,7 @@ function emplacement(
     cadrage_y: 0.5,
     cadrage_zoom: 1,
     photo: { largeur_px: 1200, hauteur_px: 800 },
+    style_texte: null,
     contenu_texte: null,
     ...autres,
   };
@@ -121,6 +127,7 @@ describe("controlerExport", () => {
         x,
         nature: "texte",
         photo: null,
+        style_texte: "legende",
         contenu_texte: documentDepuisTexte(contenu),
       });
     // Cadres de 100 mm de large, pli à 210 mm.
@@ -138,6 +145,26 @@ describe("controlerExport", () => {
       "b",
       "h",
     ]);
+  });
+
+  it("ne signale pas un texte que le thème masque : il n'est imprimé nulle part", () => {
+    const couverture = doublePage(
+      "c",
+      [
+        emplacement({
+          id: "a",
+          nature: "texte",
+          photo: null,
+          style_texte: "legende",
+          contenu_texte: documentDepuisTexte("Lisbonne"),
+        }),
+      ],
+      "couverture",
+    );
+    expect(controlerExport([couverture]).hors_couverture).toHaveLength(1);
+    expect(controlerExport([couverture], ["legende"]).hors_couverture).toEqual(
+      [],
+    );
   });
 
   it("prend le cadrage neutre quand une photo posée n'en a pas", () => {

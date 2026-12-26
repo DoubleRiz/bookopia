@@ -41,7 +41,10 @@ export async function chargerExport({ request, params }: LoaderFunctionArgs) {
     const fichiers = pdf
       ? await lireFichiersPdf(projet.utilisateur_id, projet, pdf.cle_stockage)
       : [];
-    const controle = controlerExport(doublesPages);
+    const controle = controlerExport(
+      doublesPages,
+      projet.theme.typographie.styles_masques,
+    );
     // Une vignette par cadre faible : la photo posée, pour reconnaître le cadre d'un coup d'œil.
     const emplacements = doublesPages.flatMap((d) => d.emplacements);
     const photosFaibles = controle.faibles.flatMap((faible) => {

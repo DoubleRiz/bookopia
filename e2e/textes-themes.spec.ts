@@ -59,7 +59,7 @@ test("le Créateur écrit ses légendes et change le thème du livre", async ({
   await changerTheme(page, "Silence", "Classique");
   await expect(pages23.getByText("Le phare au matin")).toBeVisible();
 
-  // Le PDF intègre les polices du thème : EB Garamond pour le titre et les légendes.
+  // Le PDF intègre les polices du thème : EB Garamond pour le titre, les légendes et les numéros.
   await page.getByRole("link", { name: "Vérifier et exporter" }).click();
   await page.getByRole("button", { name: "Exporter le PDF" }).click();
   const lien = page.getByRole("link", { name: "Télécharger : Intérieur" });

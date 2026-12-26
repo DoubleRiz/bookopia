@@ -68,13 +68,16 @@ export async function lireLivreARendre(projetId: string): Promise<LivreLu> {
 // Le livre pour l'écran d'export : de quoi nommer le livre, signer son PDF et dire s'il est à jour.
 // Un identifiant inconnu ou celui d'un autre : null, la RLS ne laisse rien voir.
 export async function lireProjetPourExport(projetId: string) {
-  return verifier(
+  const projet = verifier(
     await supabase
       .from("projet")
-      .select("id, titre, utilisateur_id, modifie_le")
+      .select(
+        "id, titre, utilisateur_id, modifie_le, theme (palette, bordure_cadre, typographie)",
+      )
       .eq("id", projetId)
       .maybeSingle(),
   );
+  return projet && { ...projet, theme: themeSchema.parse(projet.theme) };
 }
 
 // Les doubles pages dans l'ordre du livre, avec les dimensions des photos posées :
@@ -98,7 +101,7 @@ export async function lireDoublesPagesAControler(projetId: string): Promise<
         `id, role, position,
         emplacement (
           id, nature, x, y, largeur, hauteur,
-          cadrage_x, cadrage_y, cadrage_zoom, contenu_texte,
+          cadrage_x, cadrage_y, cadrage_zoom, style_texte, contenu_texte,
           photo (id, cle_stockage, format_vignette, largeur_px, hauteur_px)
         )`,
       )
@@ -219,6 +222,7 @@ export async function lireFichiersPdf(
   const { data, error } = await supabase.storage
     .from("exports")
     .list(`${utilisateurId}/${projet.id}`, { search: cle });
+  // Sans la liste, un export récent passerait pour un ancien, sans sa couverture : on échoue.
   if (error) {
     throw new ErreurBase("stockage", error.message);
   }

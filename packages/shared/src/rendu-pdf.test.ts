@@ -192,6 +192,27 @@ const compter = (operateurs: string, operateur: string) =>
 const parPage = async (pdf: Uint8Array, operateur: string) =>
   (await operateursParPage(pdf)).map((page) => compter(page, operateur));
 
+// Où tombent les choses sur chaque page du PDF, en millimètres depuis son bord gauche :
+// les découpes (début et fin), les images et les textes (abscisse de départ).
+const enMm = (points: string | undefined) =>
+  Math.round((Number(points) / MM) * 10) / 10;
+
+async function abscissesParPage(pdf: Uint8Array) {
+  return (await operateursParPage(pdf)).map((page) => ({
+    decoupes: [...page.matchAll(/^(\S+) \S+ (\S+) \S+ re$/gm)].map(
+      ([, x, largeur]) => [enMm(x), enMm(x) + enMm(largeur)],
+    ),
+    images: [
+      ...page.matchAll(
+        /^1 0 0 1 (\S+) \S+ cm\n(?:.* cm\n)*?(?:\S+) 0 0 \S+ 0 0 cm\n(?:.* cm\n)*\S+ Do$/gm,
+      ),
+    ].map(([, x]) => enMm(x)),
+    textes: [...page.matchAll(/^1 0 0 1 (\S+) \S+ Tm$/gm)].map(([, x]) =>
+      enMm(x),
+    ),
+  }));
+}
+
 const pleine = (x: number, largeur: number): EmplacementARendre => ({
   x,
   y: 0,
@@ -230,6 +251,12 @@ describe("rendre", () => {
     const pdf = await rendre(livre);
     expect(await parPage(pdf, "Do")).toEqual([0, 1, 1, 0]);
     expect(await imagesDu(pdf)).toHaveLength(1);
+    // La même image, décalée d'une page : chacune montre sa moitié, et 3 mm de l'autre au pli.
+    const [, gauche, droite] = await abscissesParPage(pdf);
+    expect(gauche?.images).toEqual([0]);
+    expect(droite?.images).toEqual([-210]);
+    expect(gauche?.decoupes[0]).toEqual([0, 216]);
+    expect(droite?.decoupes[0]).toEqual([0, 216]);
   });
 
   it("numérote les pages, sauf sous une photo et sur les pages blanches", async () => {
@@ -241,6 +268,11 @@ describe("rendre", () => {
     expect(await parPage(await rendre(livre), "Tj")).toEqual([
       0, 1, 1, 0, 1, 0,
     ]);
+    // À 12 mm du bord extérieur, plus 3 mm de fond perdu ; à droite, le chiffre finit à 201 mm.
+    const [, gauche, droite] = await abscissesParPage(await rendre(livre));
+    expect(gauche?.textes).toEqual([15]);
+    expect(droite?.textes[0]).toBeGreaterThan(198);
+    expect(droite?.textes[0]).toBeLessThan(201);
   });
 
   it("met la 4e à gauche et la première à droite de la couverture à plat", async () => {
@@ -262,6 +294,15 @@ describe("rendre", () => {
     expect(boite(page, "Trim")).toEqual([3, 3, 420, 210]);
     expect(await parPage(couverture, "Do")).toEqual([2]);
     expect(await parPage(couverture, "Tj")).toEqual([0]);
+    // La 4e s'arrête au pli, la première y commence. L'image de 324 mm est centrée sur chacune.
+    const [aPlat] = await abscissesParPage(couverture);
+    expect(aPlat?.decoupes).toEqual([
+      [213, 426],
+      [213, 426],
+      [0, 213],
+      [0, 213],
+    ]);
+    expect(aPlat?.images).toEqual([157.5, -55.5]);
     // L'intérieur ne contient que ses propres pages.
     expect(await parPage(interieur, "Do")).toEqual([0, 1, 2, 0]);
   });

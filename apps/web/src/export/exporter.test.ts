@@ -86,7 +86,7 @@ describe("exporter", () => {
     expect(dep.journal).not.toContain("supprimer ancienne");
   });
 
-  it("retire ce qui a été déposé si un des deux dépôts échoue, et garde l'ancien", async () => {
+  it("demande le retrait de la nouvelle clé si le dépôt échoue, et garde l'ancienne", async () => {
     const dep = dependances({
       deposerPdfs: async () => {
         throw new Error("stockage");
