@@ -239,6 +239,10 @@ export function ColonneGooglePhotos({
           >
             <img className={styles.zoneIcone} src={logoGooglePhotos} alt="" />
             <span className={styles.zoneTitre}>{TITRES_ZONE[etat.nom]}</span>
+            {/* À retirer une fois l'application validée par Google. */}
+            <span className={styles.zoneAide}>
+              Réservé aux utilisateurs de test
+            </span>
           </button>
           <span className={styles.annonce} role="status">
             {ANNONCES_ZONE[etat.nom]}

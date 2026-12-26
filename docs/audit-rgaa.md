@@ -50,7 +50,7 @@ Environnement : Chromium (Playwright) sur macOS, serveur de développement local
 
 Ce qui n'a pas été fait :
 
-- **Lecteur d'écran.** Aucune vérification avec VoiceOver. Elle conditionne le critère 7.1 et confirme le reste. À faire avec Gautier.
+- **Audit complet au lecteur d'écran.** L'application a été essayée avec VoiceOver par Gautier après l'audit, sans problème rencontré. Cet essai ne suit pas la grille critère par critère : 7.1 reste hors du taux.
 - **Validation du code source** (8.2). Pas de validateur installé dans le dépôt, et envoyer les pages au validateur du W3C demande l'accord de Gautier.
 - **Mobile réel.** Le reflow est vérifié dans un navigateur de bureau à 320 px, pas sur un téléphone.
 
@@ -86,10 +86,10 @@ Le lot A (20 nov.) a été fait sans Supabase local. Le lot B (27 nov.) a rejou�
 
 | Critère | Pages | Ce qu'il reste à faire |
 |---|---|---|
-| 7.1 | I, E, X | Composants personnalisés de l'éditeur : boutons sur `div` et sur `rect` SVG, groupe, figure, statut « Enregistré », zone de texte riche. Leur nom, leur rôle et leur état sont corrects dans l'arbre d'accessibilité : reste à les entendre avec VoiceOver |
+| 7.1 | I, E, X | Composants personnalisés de l'éditeur : boutons sur `div` et sur `rect` SVG, groupe, figure, statut « Enregistré », zone de texte riche. Leur nom, leur rôle et leur état sont corrects dans l'arbre d'accessibilité : reste à les contrôler un par un avec VoiceOver |
 | 8.2 | toutes | Validation du code source généré |
 
-Restent aussi à essayer avec VoiceOver, sans critère RGAA propre :
+Restent aussi à contrôler un par un avec VoiceOver, sans critère RGAA propre :
 
 - BK-130 : l'annonce du titre de l'écran à chaque navigation.
 - BK-129 : le lien d'évitement, annoncé puis suivi.
