@@ -96,6 +96,17 @@ describe("libelleDoublePage", () => {
 });
 
 describe("DoublePage", () => {
+  it("dessine les numéros des deux pages, sauf sous une photo", () => {
+    const vide = rendre([]);
+    expect(vide).toMatch(/<text[^>]*x="12"[^>]*>6<\/text>/);
+    expect(vide).toMatch(/<text[^>]*x="408"[^>]*>7<\/text>/);
+    const gauchePleine = rendre([
+      emplacement({ x: 0, y: 0, largeur: 200, hauteur: 210 }),
+    ]);
+    expect(gauchePleine).not.toContain(">6</text>");
+    expect(gauchePleine).toContain(">7</text>");
+  });
+
   it("peint le fond du thème et nomme la double page", () => {
     const html = rendre([]);
     expect(html).toContain('viewBox="0 0 420 210"');
