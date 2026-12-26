@@ -1,9 +1,15 @@
+import { documentDepuisTexte } from "./texte-riche";
 import { describe, expect, it } from "vitest";
 import {
-  controlerExport,
+  controlerExport as controler,
   type DoublePageAControler,
   type EmplacementAControler,
 } from "./controle-export";
+
+const controlerExport = (
+  doublesPages: DoublePageAControler[],
+  stylesMasques: Parameters<typeof controler>[1] = [],
+) => controler(doublesPages, stylesMasques);
 
 function emplacement(
   autres: Partial<EmplacementAControler>,
@@ -19,6 +25,8 @@ function emplacement(
     cadrage_y: 0.5,
     cadrage_zoom: 1,
     photo: { largeur_px: 1200, hauteur_px: 800 },
+    style_texte: null,
+    contenu_texte: null,
     ...autres,
   };
 }
@@ -26,8 +34,9 @@ function emplacement(
 function doublePage(
   id: string,
   emplacements: EmplacementAControler[],
+  role: DoublePageAControler["role"] = "interieur",
 ): DoublePageAControler {
-  return { id, emplacements };
+  return { id, role, emplacements };
 }
 
 describe("controlerExport", () => {
@@ -35,7 +44,7 @@ describe("controlerExport", () => {
     // 1200 px sur 100 mm : 304,8 DPI.
     expect(
       controlerExport([doublePage("d1", [emplacement({ id: "e1" })])]),
-    ).toEqual({ faibles: [], vides: [] });
+    ).toEqual({ faibles: [], vides: [], hors_couverture: [] });
   });
 
   it("liste un cadre photo sous 150 DPI avec son DPI non arrondi", () => {
@@ -97,17 +106,65 @@ describe("controlerExport", () => {
     ).toEqual({
       faibles: [],
       vides: [{ double_page_id: "d1", emplacement_id: "e1" }],
+      hors_couverture: [],
     });
   });
 
-  it("ne liste jamais un cadre texte, vide ou non", () => {
+  it("ne liste pas un cadre texte vide", () => {
     expect(
       controlerExport([
         doublePage("d1", [
           emplacement({ id: "t", nature: "texte", photo: null }),
         ]),
       ]),
-    ).toEqual({ faibles: [], vides: [] });
+    ).toEqual({ faibles: [], vides: [], hors_couverture: [] });
+  });
+
+  it("liste un texte écrit sur la moitié non imprimée de la couverture ou de la 4e", () => {
+    const texte = (id: string, x: number, contenu = "Lisbonne") =>
+      emplacement({
+        id,
+        x,
+        nature: "texte",
+        photo: null,
+        style_texte: "legende",
+        contenu_texte: documentDepuisTexte(contenu),
+      });
+    // Cadres de 100 mm de large, pli à 210 mm.
+    const { hors_couverture } = controlerExport([
+      doublePage(
+        "c",
+        [texte("a", 20), texte("b", 200), texte("d", 225), texte("v", 20, "")],
+        "couverture",
+      ),
+      doublePage("i", [texte("e", 20), texte("f", 150)]),
+      doublePage("q", [texte("g", 20), texte("h", 150)], "quatrieme"),
+    ]);
+    expect(hors_couverture.map((h) => h.emplacement_id)).toEqual([
+      "a",
+      "b",
+      "h",
+    ]);
+  });
+
+  it("ne signale pas un texte que le thème masque : il n'est imprimé nulle part", () => {
+    const couverture = doublePage(
+      "c",
+      [
+        emplacement({
+          id: "a",
+          nature: "texte",
+          photo: null,
+          style_texte: "legende",
+          contenu_texte: documentDepuisTexte("Lisbonne"),
+        }),
+      ],
+      "couverture",
+    );
+    expect(controlerExport([couverture]).hors_couverture).toHaveLength(1);
+    expect(controlerExport([couverture], ["legende"]).hors_couverture).toEqual(
+      [],
+    );
   });
 
   it("prend le cadrage neutre quand une photo posée n'en a pas", () => {
@@ -130,6 +187,7 @@ describe("controlerExport", () => {
     expect(controlerExport([doublePage("d1", [])])).toEqual({
       faibles: [],
       vides: [],
+      hors_couverture: [],
     });
   });
 

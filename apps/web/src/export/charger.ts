@@ -3,8 +3,11 @@ import {
   type DocumentTexte,
   estVide,
   type LivreARendre,
+  numerosDePage,
+  policeDesNumeros,
   policesDuTexte,
   type Rectangle,
+  type RoleDoublePage,
   type StyleTexte,
   type Theme,
 } from "@bookopia/shared";
@@ -21,6 +24,7 @@ export type PhotoPosee = {
 export type LivreLu = {
   theme: Theme;
   doubles_pages: {
+    role: RoleDoublePage;
     emplacements: (Rectangle & {
       nature: "photo" | "texte";
       photo: PhotoPosee | null;
@@ -39,7 +43,8 @@ export type Sources = {
   police: (cle: ClePolice) => Promise<Uint8Array>;
 };
 
-// Les polices des textes que le PDF dessinera : un texte vide ou masqué n'en demande aucune.
+// Les polices des textes et des numéros de page que le PDF dessinera : un texte vide
+// ou masqué n'en demande aucune.
 export function policesUtiles(livre: LivreLu): ClePolice[] {
   const { typographie } = livre.theme;
   const cles = new Set<ClePolice>();
@@ -55,6 +60,17 @@ export function policesUtiles(livre: LivreLu): ClePolice[] {
         cles.add(cle);
       }
     }
+  }
+  const interieures = livre.doubles_pages.filter(
+    ({ role }) => role === "interieur",
+  );
+  if (
+    interieures.some(
+      ({ emplacements }, indice) =>
+        numerosDePage(indice + 1, emplacements).length > 0,
+    )
+  ) {
+    cles.add(policeDesNumeros(livre.theme));
   }
   return [...cles];
 }
@@ -128,6 +144,7 @@ export async function charger(
     theme: livre.theme,
     polices: Object.fromEntries(polices),
     doubles_pages: livre.doubles_pages.map((doublePage) => ({
+      role: doublePage.role,
       emplacements: doublePage.emplacements.map((emplacement) => {
         const { photo } = emplacement;
         const telechargee = photo ? octets.get(photo.id) : undefined;

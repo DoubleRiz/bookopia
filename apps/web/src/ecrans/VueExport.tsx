@@ -4,6 +4,7 @@ import {
   LARGEUR_DOUBLE_PAGE_MM,
 } from "@bookopia/shared";
 import { Link } from "react-router";
+import type { FichierPdf } from "../api/exports";
 import { Badge } from "../composants/Badge";
 import { Banniere } from "../composants/Banniere";
 import { BarreLivre } from "../composants/BarreLivre";
@@ -23,9 +24,10 @@ function libelleEtape(etape: Etape | null): string {
   return etape.nom === "composition" ? "Composition du PDF" : "Enregistrement";
 }
 
-function libelleEtat(etat: EtatExport, aJour: boolean) {
+function libelleEtat(etat: EtatExport, aJour: boolean, ancienFormat: boolean) {
   if (etat === "demande") return "Ce livre n'a pas encore été exporté.";
   if (etat === "disponible") {
+    if (ancienFormat) return "Ce PDF est à l'ancien format.";
     return aJour ? "PDF à jour." : "Le livre a changé depuis ce PDF.";
   }
   return "";
@@ -38,6 +40,12 @@ function libelleTaille(octets: number): string {
     ? `${nombre.format(octets / 1_000_000)} Mo`
     : `${nombre.format(Math.max(1, octets / 1000))} Ko`;
 }
+
+const LIBELLES_PDF: Record<FichierPdf["contenu"], string> = {
+  livre: "Livre en doubles pages",
+  interieur: "Intérieur",
+  couverture: "Couverture",
+};
 
 function libelleDate(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", {
@@ -52,7 +60,7 @@ function libelleDate(iso: string): string {
 function libelleFormat(nombrePages: number): string {
   const largeur = LARGEUR_DOUBLE_PAGE_MM / 2 / 10;
   const hauteur = HAUTEUR_DOUBLE_PAGE_MM / 10;
-  return `${largeur} × ${hauteur} cm · ${nombrePages} pages`;
+  return `${largeur} × ${hauteur} cm · ${nombrePages} pages et la couverture`;
 }
 
 // E9 : ce que le Créateur voit. Le conteneur (Export.tsx) lui donne l'état et l'action.
@@ -66,8 +74,8 @@ export function VueExport({
   etat,
   etape,
   message,
-  urlDuPdf,
-  pdf,
+  fichiers,
+  exporteLe,
   aJour,
   surExporter,
 }: {
@@ -80,13 +88,19 @@ export function VueExport({
   etat: EtatExport;
   etape: Etape | null;
   message: string | null;
-  urlDuPdf: string | null;
-  pdf: { creeLe: string; taille: number | null } | null;
+  // Les PDF du dernier export réussi ; vide si le livre n'a jamais été exporté.
+  fichiers: FichierPdf[];
+  exporteLe: string | null;
   aJour: boolean;
   surExporter: () => void;
 }) {
   const enCours = etat === "en_cours";
-  const nombrePoints = controle.faibles.length + controle.vides.length;
+  const exporte = fichiers.length > 0;
+  const ancienFormat = fichiers.some(({ contenu }) => contenu === "livre");
+  const nombrePoints =
+    controle.faibles.length +
+    controle.vides.length +
+    controle.hors_couverture.length;
   const progression = progressionExport(etape);
 
   // Une ligne par cadre : la vignette, la double page (un lien vers l'éditeur) et le détail.
@@ -195,6 +209,28 @@ export function VueExport({
                 </ul>
               </>
             )}
+            {controle.hors_couverture.length > 0 && (
+              <>
+                <h4 className={styles.groupe}>
+                  Textes hors de la couverture imprimée
+                </h4>
+                <p className={styles.note}>
+                  Seules la page droite de la couverture et la page gauche de la
+                  quatrième sont imprimées. Déplacez ces textes de l'autre côté
+                  du pli.
+                </p>
+                <ul className={styles.liste}>
+                  {controle.hors_couverture.map((texte) =>
+                    ligne(
+                      texte.emplacement_id,
+                      texte.double_page_id,
+                      undefined,
+                      "Texte coupé ou absent du PDF",
+                    ),
+                  )}
+                </ul>
+              </>
+            )}
           </section>
 
           <div className={styles.colonneDroite}>
@@ -202,11 +238,11 @@ export function VueExport({
 
             {/* Toujours présent : un lecteur d'écran annonce le texte qui y apparaît à la fin du rendu. */}
             <p className={styles.annonce} aria-live="polite">
-              {etat === "disponible" && libelleEtat(etat, aJour)}
+              {etat === "disponible" && libelleEtat(etat, aJour, ancienFormat)}
             </p>
 
             {/* Une fois le PDF disponible, sa carte dit déjà s'il est à jour. */}
-            {(enCours || !urlDuPdf) && (
+            {(enCours || !exporte) && (
               <section
                 className={[styles.carte, styles.rendu, enCours && styles.actif]
                   .filter(Boolean)
@@ -215,7 +251,7 @@ export function VueExport({
               >
                 <h3 id="titre-rendu">
                   {enCours
-                    ? urlDuPdf
+                    ? exporte
                       ? "Nouveau rendu en cours"
                       : "Rendu en cours"
                     : "PDF"}
@@ -237,12 +273,14 @@ export function VueExport({
                     </p>
                   </>
                 ) : (
-                  <p className={styles.etat}>{libelleEtat(etat, aJour)}</p>
+                  <p className={styles.etat}>
+                    {libelleEtat(etat, aJour, ancienFormat)}
+                  </p>
                 )}
               </section>
             )}
 
-            {urlDuPdf && (
+            {exporte && (
               <section
                 className={styles.carte}
                 aria-labelledby="titre-pdf-disponible"
@@ -251,37 +289,57 @@ export function VueExport({
                   <h3 id="titre-pdf-disponible">
                     {enCours ? "PDF précédent, toujours disponible" : "PDF"}
                   </h3>
-                  <Badge tonalite={enCours || aJour ? "succes" : "attention"}>
+                  <Badge
+                    tonalite={
+                      enCours || (aJour && !ancienFormat)
+                        ? "succes"
+                        : "attention"
+                    }
+                  >
                     {enCours
                       ? "Conservé"
-                      : aJour
-                        ? "À jour"
-                        : "Livre modifié depuis"}
+                      : ancienFormat
+                        ? "Ancien format"
+                        : aJour
+                          ? "À jour"
+                          : "Livre modifié depuis"}
                   </Badge>
                 </div>
-                <div className={styles.fichier}>
-                  <span className={styles.icone} aria-hidden="true">
-                    PDF
-                  </span>
-                  <div className={styles.texteLigne}>
-                    <span className={styles.nom}>{projet.titre}.pdf</span>
-                    {pdf && (
-                      <span className={styles.detail}>
-                        {pdf.taille !== null &&
-                          `${libelleTaille(pdf.taille)} · `}
-                        Rendu le {libelleDate(pdf.creeLe)}
+                {exporteLe && (
+                  <p className={styles.note}>
+                    Rendu le {libelleDate(exporteLe)}
+                  </p>
+                )}
+                {ancienFormat && !enCours && (
+                  <p className={styles.note}>
+                    Ce PDF est en doubles pages. Relancez le rendu pour obtenir
+                    l'intérieur en pages simples et la couverture, comme les
+                    demandent les imprimeurs.
+                  </p>
+                )}
+                {fichiers.map(({ contenu, nom, url, taille }) => (
+                  <div key={contenu} className={styles.fichier}>
+                    <span className={styles.icone} aria-hidden="true">
+                      PDF
+                    </span>
+                    <div className={styles.texteLigne}>
+                      <span className={styles.nom}>
+                        {LIBELLES_PDF[contenu]}
                       </span>
-                    )}
+                      <span className={styles.detail}>
+                        {taille === null ? nom : libelleTaille(taille)}
+                      </span>
+                    </div>
+                    <LienBouton
+                      vers={url}
+                      externe
+                      variante="secondaire"
+                      aria-label={`Télécharger : ${LIBELLES_PDF[contenu]}`}
+                    >
+                      Télécharger
+                    </LienBouton>
                   </div>
-                  <LienBouton
-                    vers={urlDuPdf}
-                    externe
-                    variante="secondaire"
-                    aria-label="Télécharger le PDF"
-                  >
-                    Télécharger
-                  </LienBouton>
-                </div>
+                ))}
                 {enCours && (
                   <p className={styles.note}>
                     Remplacé seulement quand le nouveau rendu aboutit. En cas
@@ -293,7 +351,7 @@ export function VueExport({
 
             <div className={styles.actions}>
               <Bouton onClick={surExporter} enCours={enCours}>
-                {urlDuPdf ? "Relancer le rendu" : "Exporter le PDF"}
+                {exporte ? "Relancer le rendu" : "Exporter le PDF"}
               </Bouton>
               {nombrePoints > 0 && (
                 <p className={styles.note}>

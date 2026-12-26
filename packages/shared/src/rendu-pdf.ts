@@ -16,15 +16,22 @@ import {
   HAUTEUR_DOUBLE_PAGE_MM,
   LARGEUR_DOUBLE_PAGE_MM,
   placerPhoto,
+  PLI_MM,
   type Rectangle,
 } from "./cadrage";
-import type { StyleTexte } from "./gabarit";
+import type { RoleDoublePage, StyleTexte } from "./gabarit";
 import {
   DECALAGE_SOULIGNEMENT,
   EPAISSEUR_SOULIGNEMENT,
   tronquerPourTenir,
 } from "./mise-en-lignes";
 import { creerMesure } from "./mesure-police";
+import {
+  type NumeroDePage,
+  numerosDePage,
+  policeDesNumeros,
+  TAILLE_NUMERO_MM,
+} from "./numeros-page";
 import type { ClePolice, MesureTexte } from "./polices";
 import { type DocumentTexte, estVide } from "./texte-riche";
 import { type Theme } from "./typographie";
@@ -47,6 +54,11 @@ export type EmplacementARendre = Rectangle & {
   contenu_texte: DocumentTexte | null;
 };
 
+export type DoublePageARendre = {
+  role: RoleDoublePage;
+  emplacements: EmplacementARendre[];
+};
+
 // Tout ce que le rendu doit savoir, déjà lu et téléchargé : aucun accès réseau ni base ici.
 export type LivreARendre = {
   theme: Theme;
@@ -54,26 +66,56 @@ export type LivreARendre = {
   // jamais de PDF avec une police de substitution.
   polices: Partial<Record<ClePolice, Uint8Array>>;
   // Dans l'ordre du livre : couverture, intérieures, 4e.
-  doubles_pages: { emplacements: EmplacementARendre[] }[];
+  doubles_pages: DoublePageARendre[];
 };
 
 const POINTS_PAR_MM = 72 / 25.4;
-const LONGUEUR_TRAIT_MM = 5;
-// Les traits de coupe vivent hors du fond perdu, sinon ils seraient imprimés sur la page.
-const MARGE_TRAITS_MM = LONGUEUR_TRAIT_MM;
-const DECALAGE_COUPE_MM = MARGE_TRAITS_MM + FOND_PERDU_MM;
-const LARGEUR_PAGE_MM = LARGEUR_DOUBLE_PAGE_MM + 2 * DECALAGE_COUPE_MM;
-const HAUTEUR_PAGE_MM = HAUTEUR_DOUBLE_PAGE_MM + 2 * DECALAGE_COUPE_MM;
+// Largeur de la tranche entre la 4e et la première. Zéro : un livre agrafé, sans dos.
+// Un livre relié demandera la valeur de l'imprimeur, qui dépend du papier et du nombre de pages.
+const LARGEUR_DOS_MM = 0;
 const GRIS_EMPLACEMENT_VIDE = rgb(0.85, 0.85, 0.85);
-const NOIR = rgb(0, 0, 0);
 
 const pt = (mm: number) => mm * POINTS_PAR_MM;
 
+// La partie d'une double page qu'une page du PDF montre, en millimètres.
+type Fenetre = {
+  debut: number;
+  fin: number;
+  // Où tombe l'abscisse 0 de la double page, depuis le bord gauche de la page du PDF.
+  origine: number;
+};
+
+// Côté pli, le débord de 3 mm montre la page voisine : une photo qui traverse le pli y continue.
+const PAGE_GAUCHE: Fenetre = {
+  debut: -FOND_PERDU_MM,
+  fin: PLI_MM + FOND_PERDU_MM,
+  origine: FOND_PERDU_MM,
+};
+const PAGE_DROITE: Fenetre = {
+  debut: PLI_MM - FOND_PERDU_MM,
+  fin: LARGEUR_DOUBLE_PAGE_MM + FOND_PERDU_MM,
+  origine: FOND_PERDU_MM - PLI_MM,
+};
+// Sur la couverture à plat, chaque moitié s'arrête net au pli.
+const QUATRIEME: Fenetre = {
+  debut: -FOND_PERDU_MM,
+  fin: PLI_MM,
+  origine: FOND_PERDU_MM,
+};
+const PREMIERE: Fenetre = {
+  debut: PLI_MM,
+  fin: LARGEUR_DOUBLE_PAGE_MM + FOND_PERDU_MM,
+  origine: FOND_PERDU_MM + LARGEUR_DOS_MM,
+};
+
 // Les gabarits ont leur origine en haut à gauche de la coupe, le PDF en bas à gauche de la page.
-function versPdf(zone: Rectangle) {
+const xPdf = (fenetre: Fenetre, x: number) => pt(fenetre.origine + x);
+const yPdf = (y: number) => pt(FOND_PERDU_MM + HAUTEUR_DOUBLE_PAGE_MM - y);
+
+function versPdf(fenetre: Fenetre, zone: Rectangle) {
   return {
-    x: pt(DECALAGE_COUPE_MM + zone.x),
-    y: pt(DECALAGE_COUPE_MM + HAUTEUR_DOUBLE_PAGE_MM - zone.y - zone.hauteur),
+    x: xPdf(fenetre, zone.x),
+    y: yPdf(zone.y + zone.hauteur),
     width: pt(zone.largeur),
     height: pt(zone.hauteur),
   };
@@ -88,66 +130,46 @@ function couleur(hexadecimal: string) {
   );
 }
 
-// Les trois boîtes que lit l'imprimeur : la page entière, la zone imprimée, le format fini.
-function poserBoites(page: PDFPage) {
-  page.setMediaBox(0, 0, pt(LARGEUR_PAGE_MM), pt(HAUTEUR_PAGE_MM));
-  page.setBleedBox(
-    pt(MARGE_TRAITS_MM),
-    pt(MARGE_TRAITS_MM),
-    pt(LARGEUR_DOUBLE_PAGE_MM + 2 * FOND_PERDU_MM),
-    pt(HAUTEUR_DOUBLE_PAGE_MM + 2 * FOND_PERDU_MM),
-  );
+// Une page au format fini donné, fond perdu en plus, à la couleur du thème.
+// Les boîtes disent la coupe à l'imprimeur : pas de traits, plusieurs les refusent.
+function ajouterPage(document: PDFDocument, largeurMm: number, theme: Theme) {
+  const largeur = pt(largeurMm + 2 * FOND_PERDU_MM);
+  const hauteur = pt(HAUTEUR_DOUBLE_PAGE_MM + 2 * FOND_PERDU_MM);
+  const page = document.addPage([largeur, hauteur]);
+  page.setBleedBox(0, 0, largeur, hauteur);
   page.setTrimBox(
-    pt(DECALAGE_COUPE_MM),
-    pt(DECALAGE_COUPE_MM),
-    pt(LARGEUR_DOUBLE_PAGE_MM),
+    pt(FOND_PERDU_MM),
+    pt(FOND_PERDU_MM),
+    pt(largeurMm),
     pt(HAUTEUR_DOUBLE_PAGE_MM),
   );
-}
-
-// Huit traits dans la marge, dans le prolongement des bords de coupe : deux par coin.
-function tracerTraitsDeCoupe(page: PDFPage) {
-  const gauche = pt(DECALAGE_COUPE_MM);
-  const droite = pt(DECALAGE_COUPE_MM + LARGEUR_DOUBLE_PAGE_MM);
-  const bas = pt(DECALAGE_COUPE_MM);
-  const haut = pt(DECALAGE_COUPE_MM + HAUTEUR_DOUBLE_PAGE_MM);
-  const largeurPage = pt(LARGEUR_PAGE_MM);
-  const hauteurPage = pt(HAUTEUR_PAGE_MM);
-  const longueur = pt(LONGUEUR_TRAIT_MM);
-  const trait = (x1: number, y1: number, x2: number, y2: number) =>
-    page.drawLine({
-      start: { x: x1, y: y1 },
-      end: { x: x2, y: y2 },
-      thickness: 0.25,
-      color: NOIR,
-    });
-
-  for (const y of [bas, haut]) {
-    trait(0, y, longueur, y);
-    trait(largeurPage - longueur, y, largeurPage, y);
-  }
-  for (const x of [gauche, droite]) {
-    trait(x, 0, x, longueur);
-    trait(x, hauteurPage - longueur, x, hauteurPage);
-  }
+  page.drawRectangle({
+    x: 0,
+    y: 0,
+    width: largeur,
+    height: hauteur,
+    color: couleur(theme.palette.fond),
+  });
+  return page;
 }
 
 // L'image entière est dessinée, mise à l'échelle et décalée, sous un chemin de découpe
 // au rectangle du cadre : seule la zone visible apparaît, et le JPEG n'est jamais réencodé.
 function dessinerPhoto(
   page: PDFPage,
+  fenetre: Fenetre,
   image: PDFImage,
   emplacement: EmplacementARendre & { photo: PhotoARendre },
 ) {
   const { cadre, zone } = placerPhoto(emplacement, emplacement.photo);
   const mmParPixel = cadre.largeur / zone.largeur;
-  const imageEntiere = versPdf({
+  const imageEntiere = versPdf(fenetre, {
     x: cadre.x - zone.x * mmParPixel,
     y: cadre.y - zone.y * mmParPixel,
     largeur: emplacement.photo.largeur_px * mmParPixel,
     hauteur: emplacement.photo.hauteur_px * mmParPixel,
   });
-  const decoupe = versPdf(cadre);
+  const decoupe = versPdf(fenetre, cadre);
 
   page.pushOperators(
     pushGraphicsState(),
@@ -197,6 +219,7 @@ type Polices = ReturnType<typeof preparerPolices>;
 // est un trait sous le fragment.
 async function dessinerTexte(
   page: PDFPage,
+  fenetre: Fenetre,
   emplacement: EmplacementARendre,
   theme: Theme,
   polices: Polices,
@@ -213,7 +236,7 @@ async function dessinerTexte(
   const encre = couleur(theme.palette.texte);
   const filet = theme.bordure_cadre?.filet_pt;
   if (filet) {
-    const { x, y, width } = versPdf({ ...emplacement, hauteur: 0 });
+    const { x, y, width } = versPdf(fenetre, { ...emplacement, hauteur: 0 });
     page.drawLine({
       start: { x, y },
       end: { x: x + width, y },
@@ -224,8 +247,8 @@ async function dessinerTexte(
 
   for (const ligne of dispose.lignes) {
     for (const fragment of ligne.fragments) {
-      const x = pt(DECALAGE_COUPE_MM + fragment.x);
-      const y = pt(DECALAGE_COUPE_MM + HAUTEUR_DOUBLE_PAGE_MM - fragment.y);
+      const x = xPdf(fenetre, fragment.x);
+      const y = yPdf(fragment.y);
       const teinte = couleur(fragment.couleur);
       page.drawText(fragment.texte, {
         x,
@@ -247,52 +270,149 @@ async function dessinerTexte(
   }
 }
 
-// Rend le livre en PDF : une page par double page, fond perdu de 3 mm, traits de coupe.
-// Un emplacement photo vide est grisé ; un emplacement texte vide n'est pas dessiné.
-export async function rendre(livre: LivreARendre): Promise<Uint8Array> {
+// Ce que les pages d'un même PDF partagent : les polices et les images, intégrées une fois.
+async function preparerDocument(livre: LivreARendre) {
   const document = await PDFDocument.create();
   document.registerFontkit(fontkit);
-  const polices = preparerPolices(document, livre);
-  // Une photo posée deux fois n'est intégrée qu'une fois : le chargement partage ses octets.
-  const images = new Map<Uint8Array, PDFImage>();
-  const fond = couleur(livre.theme.palette.fond);
-
-  for (const doublePage of livre.doubles_pages) {
-    const page = document.addPage([pt(LARGEUR_PAGE_MM), pt(HAUTEUR_PAGE_MM)]);
-    poserBoites(page);
-    page.drawRectangle({
-      ...versPdf({
-        x: -FOND_PERDU_MM,
-        y: -FOND_PERDU_MM,
-        largeur: LARGEUR_DOUBLE_PAGE_MM + 2 * FOND_PERDU_MM,
-        hauteur: HAUTEUR_DOUBLE_PAGE_MM + 2 * FOND_PERDU_MM,
-      }),
-      color: fond,
-    });
-
-    for (const emplacement of doublePage.emplacements) {
-      if (emplacement.nature === "texte") {
-        await dessinerTexte(page, emplacement, livre.theme, polices);
-        continue;
-      }
-      const { photo } = emplacement;
-      if (!photo) {
-        page.drawRectangle({
-          ...versPdf(emplacement),
-          color: GRIS_EMPLACEMENT_VIDE,
-        });
-        continue;
-      }
-      let image = images.get(photo.octets);
+  const images = new Map<Uint8Array, Promise<PDFImage>>();
+  return {
+    document,
+    theme: livre.theme,
+    polices: preparerPolices(document, livre),
+    // Une photo posée deux fois, ou qui traverse le pli, n'est intégrée qu'une fois :
+    // le chargement partage ses octets.
+    image(octets: Uint8Array): Promise<PDFImage> {
+      let image = images.get(octets);
       if (!image) {
-        image = await document.embedJpg(photo.octets);
-        images.set(photo.octets, image);
+        image = document.embedJpg(octets);
+        images.set(octets, image);
       }
-      dessinerPhoto(page, image, { ...emplacement, photo });
+      return image;
+    },
+  };
+}
+
+type Atelier = Awaited<ReturnType<typeof preparerDocument>>;
+
+// Dessine la partie d'une double page que montre la fenêtre, découpée à ses bords.
+// Un emplacement hors de la fenêtre est omis. Un emplacement photo vide est grisé ;
+// un emplacement texte vide n'est pas dessiné.
+async function dessinerDoublePage(
+  page: PDFPage,
+  fenetre: Fenetre,
+  { emplacements }: DoublePageARendre,
+  { theme, polices, image }: Atelier,
+) {
+  const decoupe = versPdf(fenetre, {
+    x: fenetre.debut,
+    y: -FOND_PERDU_MM,
+    largeur: fenetre.fin - fenetre.debut,
+    hauteur: HAUTEUR_DOUBLE_PAGE_MM + 2 * FOND_PERDU_MM,
+  });
+  page.pushOperators(
+    pushGraphicsState(),
+    rectangle(decoupe.x, decoupe.y, decoupe.width, decoupe.height),
+    clip(),
+    endPath(),
+  );
+  for (const emplacement of emplacements) {
+    if (
+      emplacement.x >= fenetre.fin ||
+      emplacement.x + emplacement.largeur <= fenetre.debut
+    ) {
+      continue;
     }
-
-    tracerTraitsDeCoupe(page);
+    if (emplacement.nature === "texte") {
+      await dessinerTexte(page, fenetre, emplacement, theme, polices);
+      continue;
+    }
+    const { photo } = emplacement;
+    if (!photo) {
+      page.drawRectangle({
+        ...versPdf(fenetre, emplacement),
+        color: GRIS_EMPLACEMENT_VIDE,
+      });
+      continue;
+    }
+    dessinerPhoto(page, fenetre, await image(photo.octets), {
+      ...emplacement,
+      photo,
+    });
   }
+  page.pushOperators(popGraphicsState());
+}
 
-  return document.save();
+async function dessinerNumero(
+  page: PDFPage,
+  fenetre: Fenetre,
+  { numero, x, y, cote }: NumeroDePage,
+  { theme, polices }: Atelier,
+) {
+  const cle = policeDesNumeros(theme);
+  const texte = String(numero);
+  const largeur = polices.mesure(cle).largeur(texte, TAILLE_NUMERO_MM);
+  page.drawText(texte, {
+    x: xPdf(fenetre, cote === "gauche" ? x : x - largeur),
+    y: yPdf(y),
+    size: pt(TAILLE_NUMERO_MM),
+    font: await polices.integree(cle),
+    color: couleur(theme.palette.texte),
+  });
+}
+
+// L'intérieur en pages simples. La première page d'un livre est à droite : une page blanche
+// l'occupe, pour que les pages 2 et 3 se fassent face. Une autre complète la dernière feuille.
+// Le numéro imprimé d'une page est donc son rang dans le fichier.
+async function rendreInterieur(livre: LivreARendre): Promise<Uint8Array> {
+  const atelier = await preparerDocument(livre);
+  const nouvellePage = () =>
+    ajouterPage(atelier.document, PLI_MM, atelier.theme);
+  const interieures = livre.doubles_pages.filter(
+    ({ role }) => role === "interieur",
+  );
+
+  nouvellePage();
+  for (const [indice, doublePage] of interieures.entries()) {
+    const numeros = numerosDePage(indice + 1, doublePage.emplacements);
+    for (const [cote, fenetre] of [
+      ["gauche", PAGE_GAUCHE],
+      ["droite", PAGE_DROITE],
+    ] as const) {
+      const page = nouvellePage();
+      await dessinerDoublePage(page, fenetre, doublePage, atelier);
+      for (const numero of numeros.filter((n) => n.cote === cote)) {
+        await dessinerNumero(page, fenetre, numero, atelier);
+      }
+    }
+  }
+  nouvellePage();
+
+  return atelier.document.save();
+}
+
+// La couverture à plat : la 4e à gauche, la première à droite, sur une seule page.
+// L'autre moitié de chacune des deux doubles pages n'est pas imprimée.
+async function rendreCouverture(livre: LivreARendre): Promise<Uint8Array> {
+  const atelier = await preparerDocument(livre);
+  const page = ajouterPage(
+    atelier.document,
+    LARGEUR_DOUBLE_PAGE_MM + LARGEUR_DOS_MM,
+    atelier.theme,
+  );
+  for (const doublePage of livre.doubles_pages) {
+    if (doublePage.role === "interieur") continue;
+    const fenetre = doublePage.role === "quatrieme" ? QUATRIEME : PREMIERE;
+    await dessinerDoublePage(page, fenetre, doublePage, atelier);
+  }
+  return atelier.document.save();
+}
+
+export type PdfsDuLivre = { interieur: Uint8Array; couverture: Uint8Array };
+
+// Rend le livre tel qu'un imprimeur l'attend : l'intérieur en pages simples, la couverture à plat.
+export async function rendre(livre: LivreARendre): Promise<PdfsDuLivre> {
+  return {
+    interieur: await rendreInterieur(livre),
+    couverture: await rendreCouverture(livre),
+  };
 }

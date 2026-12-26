@@ -8,8 +8,11 @@ import {
   MM_PAR_POINT,
   type Mesures,
   niveauResolution,
+  numerosDePage,
   placerPhoto,
+  policeDesNumeros,
   type StyleTexte,
+  TAILLE_NUMERO_MM,
   type Theme,
   tronquerPourTenir,
 } from "@bookopia/shared";
@@ -349,6 +352,34 @@ function TexteDessine({
   );
 }
 
+// Les numéros des deux pages, à la place et dans la police du PDF. Décoratifs pour un lecteur
+// d'écran : le nom de la double page les dit déjà.
+function NumerosDePage({
+  rang,
+  emplacements,
+  theme,
+}: {
+  rang: number;
+  emplacements: Emplacement[];
+  theme: Theme;
+}) {
+  return numerosDePage(rang, emplacements).map(({ numero, x, y, cote }) => (
+    <text
+      key={numero}
+      className={styles.texte}
+      x={x}
+      y={y}
+      textAnchor={cote === "gauche" ? "start" : "end"}
+      fontFamily={familleCss(policeDesNumeros(theme))}
+      fontSize={TAILLE_NUMERO_MM}
+      fill={theme.palette.texte}
+      aria-hidden="true"
+    >
+      {numero}
+    </text>
+  ));
+}
+
 // Un texte qui ne tient plus, après un changement de thème : le PDF le coupera.
 function avertissementTexte(
   emplacement: Emplacement,
@@ -633,6 +664,13 @@ export function DoublePage({
                 interaction={interaction}
               />
             ),
+          )}
+          {doublePage.position !== null && habillage.mesures && (
+            <NumerosDePage
+              rang={doublePage.position}
+              emplacements={emplacements}
+              theme={habillage.theme}
+            />
           )}
           <line
             className={styles.pli}

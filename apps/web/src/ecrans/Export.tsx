@@ -11,13 +11,11 @@ import {
 import { z } from "zod";
 import { ErreurNonAuthentifie, ErreurReseau } from "../api/client";
 import {
-  cheminPdf,
   ErreurPdfTropLourd,
   lireDoublesPagesAControler,
   lireExport,
+  lireFichiersPdf,
   lireProjetPourExport,
-  tailleDuPdf,
-  urlDuPdf,
 } from "../api/exports";
 import { urlsDesVignettes } from "../api/photos";
 import { libelleDoublePage } from "../composants/DoublePage";
@@ -40,7 +38,13 @@ export async function chargerExport({ request, params }: LoaderFunctionArgs) {
     }
     const doublesPages = await lireDoublesPagesAControler(projet.id);
     const pdf = await lireExport(projet.id);
-    const controle = controlerExport(doublesPages);
+    const fichiers = pdf
+      ? await lireFichiersPdf(projet.utilisateur_id, projet, pdf.cle_stockage)
+      : [];
+    const controle = controlerExport(
+      doublesPages,
+      projet.theme.typographie.styles_masques,
+    );
     // Une vignette par cadre faible : la photo posée, pour reconnaître le cadre d'un coup d'œil.
     const emplacements = doublesPages.flatMap((d) => d.emplacements);
     const photosFaibles = controle.faibles.flatMap((faible) => {
@@ -67,7 +71,7 @@ export async function chargerExport({ request, params }: LoaderFunctionArgs) {
           return url ? [[emplacement_id, url]] : [];
         }),
       ),
-      // Une page par intérieure et par côté, plus la couverture et la 4e.
+      // Celles du PDF intérieur : deux par intérieure, plus une blanche au début et une à la fin.
       nombrePages:
         2 * doublesPages.filter((d) => d.role === "interieur").length + 2,
       libelles: Object.fromEntries(
@@ -76,22 +80,8 @@ export async function chargerExport({ request, params }: LoaderFunctionArgs) {
           libelleDoublePage(doublePage.role, doublePage.position),
         ]),
       ),
-      urlDuPdf: pdf
-        ? await urlDuPdf(
-            cheminPdf(projet.utilisateur_id, projet.id, pdf.cle_stockage),
-            projet.titre,
-          )
-        : null,
-      pdf: pdf
-        ? {
-            creeLe: pdf.cree_le,
-            taille: await tailleDuPdf(
-              projet.utilisateur_id,
-              projet.id,
-              pdf.cle_stockage,
-            ),
-          }
-        : null,
+      fichiers,
+      exporteLe: pdf?.cree_le ?? null,
       // « Exporté et à jour » se calcule : le PDF date d'après la dernière modification du livre.
       aJour: pdf
         ? Date.parse(pdf.cree_le) > Date.parse(projet.modifie_le)
@@ -107,7 +97,7 @@ type Phase =
 
 function messageEchec(probleme: unknown): string {
   if (probleme instanceof ErreurPdfTropLourd) {
-    return "Le PDF dépasse 50 Mo et n'a pas pu être enregistré.";
+    return "Un des deux PDF dépasse 50 Mo et n'a pas pu être enregistré.";
   }
   if (probleme instanceof ErreurReseau) {
     return "Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.";
@@ -123,8 +113,8 @@ export function Export() {
     vignettes,
     nombrePages,
     libelles,
-    urlDuPdf,
-    pdf,
+    fichiers,
+    exporteLe,
     aJour,
   } = useLoaderData<typeof chargerExport>();
   const navigate = useNavigate();
@@ -158,7 +148,7 @@ export function Export() {
       await exporter(dependancesExport(projet), {
         onEtape: (etape) => setPhase({ nom: "export", etape }),
       });
-      // Le loader relit les contrôles et signe l'adresse du nouveau PDF : on reste « en cours »
+      // Le loader relit les contrôles et signe l'adresse des nouveaux PDF : on reste « en cours »
       // jusqu'à ce qu'il ait fini, sinon l'écran montre l'ancien état (ou un lien vers un fichier supprimé).
       await revalidate();
       setPhase({ nom: "repos" });
@@ -172,7 +162,7 @@ export function Export() {
       ? "en_cours"
       : phase.nom === "echec"
         ? "echec"
-        : urlDuPdf
+        : fichiers.length > 0
           ? "disponible"
           : "demande";
 
@@ -186,8 +176,8 @@ export function Export() {
       etat={etat}
       etape={phase.nom === "export" ? phase.etape : null}
       message={phase.nom === "echec" ? phase.message : null}
-      urlDuPdf={urlDuPdf}
-      pdf={pdf}
+      fichiers={fichiers}
+      exporteLe={exporteLe}
       aJour={aJour}
       surExporter={() => void lancerExport()}
     />

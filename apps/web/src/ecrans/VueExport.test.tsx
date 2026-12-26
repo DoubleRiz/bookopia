@@ -1,24 +1,40 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
+import type { FichierPdf } from "../api/exports";
 import { VueExport } from "./VueExport";
 
 type Props = Parameters<typeof VueExport>[0];
 
 const BASE: Props = {
   projet: { id: "p1", titre: "Vacances" },
-  controle: { faibles: [], vides: [] },
+  controle: { faibles: [], vides: [], hors_couverture: [] },
   vignettes: {},
   nombrePages: 28,
   libelles: { d1: "Couverture", d2: "Pages 2 et 3" },
   etat: "demande",
   etape: null,
   message: null,
-  urlDuPdf: null,
-  pdf: null,
+  fichiers: [],
+  exporteLe: null,
   aJour: false,
   surExporter: () => undefined,
 };
+
+const pdfs = (url: string): FichierPdf[] => [
+  {
+    contenu: "interieur",
+    nom: "Vacances - intérieur.pdf",
+    url,
+    taille: 214_000_000,
+  },
+  {
+    contenu: "couverture",
+    nom: "Vacances - couverture.pdf",
+    url: `${url}-couverture`,
+    taille: 850_000,
+  },
+];
 
 function rendre(autres: Partial<Props>): string {
   return renderToStaticMarkup(
@@ -38,6 +54,7 @@ describe("VueExport", () => {
       controle: {
         faibles: [{ double_page_id: "d2", emplacement_id: "e1", dpi: 101.6 }],
         vides: [],
+        hors_couverture: [],
       },
     });
     expect(html).toContain("Photos trop peu précises pour l&#x27;impression");
@@ -52,6 +69,7 @@ describe("VueExport", () => {
       controle: {
         faibles: [{ double_page_id: "d2", emplacement_id: "e1", dpi: 101.6 }],
         vides: [],
+        hors_couverture: [],
       },
     });
     expect(html).toContain('Corriger <span aria-hidden="true">→</span>');
@@ -63,6 +81,7 @@ describe("VueExport", () => {
       controle: {
         faibles: [],
         vides: [{ double_page_id: "d1", emplacement_id: "e1" }],
+        hors_couverture: [],
       },
     });
     expect(html).toContain("Cadres photo vides");
@@ -75,6 +94,7 @@ describe("VueExport", () => {
       controle: {
         faibles: [{ double_page_id: "d1", emplacement_id: "e1", dpi: 90 }],
         vides: [{ double_page_id: "d2", emplacement_id: "e2" }],
+        hors_couverture: [],
       },
     });
     expect(html).toMatch(/<button(?![^>]*disabled)[^>]*>Exporter le PDF/);
@@ -84,7 +104,7 @@ describe("VueExport", () => {
     const html = rendre({ etat: "demande" });
     expect(html).toContain("pas encore été exporté");
     expect(html).toContain("Exporter le PDF");
-    expect(html).not.toContain("Télécharger le PDF");
+    expect(html).not.toContain("Télécharger");
   });
 
   it("en cours : montre l'étape et désactive le bouton", () => {
@@ -100,18 +120,18 @@ describe("VueExport", () => {
     const html = rendre({
       etat: "en_cours",
       etape: { nom: "composition" },
-      urlDuPdf: "http://pdf/ancien",
+      fichiers: pdfs("http://pdf/ancien"),
       aJour: true,
     });
     expect(html).toContain("Composition du PDF");
     expect(html).toContain('href="http://pdf/ancien"');
-    expect(html).toContain("Télécharger le PDF");
+    expect(html).toContain("Télécharger");
   });
 
   it("disponible et à jour", () => {
     const html = rendre({
       etat: "disponible",
-      urlDuPdf: "http://pdf/1",
+      fichiers: pdfs("http://pdf/1"),
       aJour: true,
     });
     expect(html).toContain("PDF à jour");
@@ -122,7 +142,7 @@ describe("VueExport", () => {
   it("disponible : une seule carte pour le PDF", () => {
     const html = rendre({
       etat: "disponible",
-      urlDuPdf: "http://pdf/1",
+      fichiers: pdfs("http://pdf/1"),
       aJour: true,
     });
     expect(html.match(/<h3[^>]*>PDF<\/h3>/g)).toHaveLength(1);
@@ -131,7 +151,7 @@ describe("VueExport", () => {
   it("disponible mais le livre a changé depuis", () => {
     const html = rendre({
       etat: "disponible",
-      urlDuPdf: "http://pdf/1",
+      fichiers: pdfs("http://pdf/1"),
       aJour: false,
     });
     expect(html).toContain("Le livre a changé depuis ce PDF");
@@ -142,7 +162,7 @@ describe("VueExport", () => {
     const html = rendre({
       etat: "echec",
       message: "Le serveur ne répond pas.",
-      urlDuPdf: "http://pdf/ancien",
+      fichiers: pdfs("http://pdf/ancien"),
       aJour: false,
     });
     expect(html).toContain("Le serveur ne répond pas.");
@@ -154,7 +174,7 @@ describe("VueExport", () => {
     const html = rendre({ etat: "echec", message: "L'export a échoué." });
     expect(html).toContain("L&#x27;export a échoué.");
     expect(html).toContain("Exporter le PDF");
-    expect(html).not.toContain("Télécharger le PDF");
+    expect(html).not.toContain("Télécharger");
   });
 
   it("en cours : une barre de progression qui suit les photos téléchargées", () => {
@@ -166,19 +186,56 @@ describe("VueExport", () => {
   });
 
   it("annonce le format et le nombre de pages", () => {
-    expect(rendre({ nombrePages: 28 })).toContain("21 × 21 cm · 28 pages");
+    expect(rendre({ nombrePages: 28 })).toContain(
+      "21 × 21 cm · 28 pages et la couverture",
+    );
   });
 
-  it("disponible : nom, taille et date du PDF", () => {
+  it("disponible : l'intérieur et la couverture, avec leur taille et la date", () => {
     const html = rendre({
       etat: "disponible",
-      urlDuPdf: "http://pdf/1",
-      pdf: { creeLe: "2026-10-02T09:14:00Z", taille: 214_000_000 },
+      fichiers: pdfs("http://pdf/1"),
+      exporteLe: "2026-10-02T09:14:00Z",
       aJour: true,
     });
-    expect(html).toContain("Vacances.pdf");
+    expect(html).toContain('aria-label="Télécharger : Intérieur"');
+    expect(html).toContain('aria-label="Télécharger : Couverture"');
+    expect(html).toContain('href="http://pdf/1-couverture"');
     expect(html).toContain("214 Mo");
+    expect(html).toContain("850 Ko");
     expect(html).toContain("Rendu le");
+  });
+
+  it("ancien format : un seul PDF, et l'invitation à relancer", () => {
+    const html = rendre({
+      etat: "disponible",
+      fichiers: [
+        {
+          contenu: "livre",
+          nom: "Vacances.pdf",
+          url: "http://pdf/0",
+          taille: 1000,
+        },
+      ],
+      aJour: true,
+    });
+    expect(html).toContain("Ancien format");
+    expect(html).toContain("Ce PDF est en doubles pages");
+    expect(html).toContain('href="http://pdf/0"');
+    expect(html).not.toContain("PDF à jour");
+  });
+
+  it("liste les textes hors de la couverture imprimée", () => {
+    const html = rendre({
+      controle: {
+        faibles: [],
+        vides: [],
+        hors_couverture: [{ double_page_id: "d1", emplacement_id: "e1" }],
+      },
+    });
+    expect(html).toContain("1 point à vérifier");
+    expect(html).toContain("Textes hors de la couverture imprimée");
+    expect(html).toContain('href="/livre/p1?page=d1"');
   });
 
   it("montre la vignette du cadre faible, et un cadre vide en pointillés", () => {
@@ -186,6 +243,7 @@ describe("VueExport", () => {
       controle: {
         faibles: [{ double_page_id: "d2", emplacement_id: "e1", dpi: 120 }],
         vides: [{ double_page_id: "d1", emplacement_id: "e2" }],
+        hors_couverture: [],
       },
       vignettes: { e1: "http://vignette/e1" },
     });

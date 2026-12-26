@@ -68,20 +68,34 @@ test("le Créateur compose son livre et en exporte le PDF", async ({ page }) => 
 
   await page.getByRole("button", { name: "Exporter le PDF" }).click();
   await expect(page.getByText("PDF à jour.")).toBeVisible();
-  const lien = page.getByRole("link", { name: "Télécharger le PDF" });
-  await expect(lien).toBeVisible();
+  const telecharger = async (nom: string) => {
+    const lien = page.getByRole("link", { name: `Télécharger : ${nom}` });
+    await expect(lien).toBeVisible();
+    const reponse = await page.request.get(
+      (await lien.getAttribute("href")) ?? "",
+    );
+    expect(reponse.ok()).toBe(true);
+    // Le nom proposé garde ses accents : un seul encodage.
+    expect(reponse.headers()["content-disposition"]).toContain(
+      `Vacances%20-%20${encodeURIComponent(nom.toLowerCase())}.pdf`,
+    );
+    return PDFDocument.load(await reponse.body());
+  };
+  const coupe = (document: PDFDocument) => {
+    const { width, height } = document.getPage(0).getTrimBox();
+    return [Math.round(width / MM), Math.round(height / MM)];
+  };
 
-  const reponse = await page.request.get(
-    (await lien.getAttribute("href")) ?? "",
-  );
-  expect(reponse.ok()).toBe(true);
-  const document = await PDFDocument.load(await reponse.body());
+  // La couverture à plat : une page, la 4e et la première côte à côte.
+  const couverture = await telecharger("Couverture");
+  expect(couverture.getPageCount()).toBe(1);
+  expect(coupe(couverture)).toEqual([420, 210]);
 
-  // Une page par double page : couverture, intérieures, 4e.
-  expect(document.getPageCount()).toBeGreaterThanOrEqual(3);
-  const premiere = document.getPage(0);
-  expect(Math.round(premiere.getTrimBox().width / MM)).toBe(420);
-  expect(Math.round(premiere.getTrimBox().height / MM)).toBe(210);
+  // L'intérieur : des pages simples, deux par double page, entre deux pages blanches.
+  const document = await telecharger("Intérieur");
+  expect(document.getPageCount()).toBeGreaterThanOrEqual(4);
+  expect(document.getPageCount() % 2).toBe(0);
+  expect(coupe(document)).toEqual([210, 210]);
 
   const images = document.context
     .enumerateIndirectObjects()
