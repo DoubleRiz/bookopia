@@ -9,6 +9,7 @@ import {
 import {
   demandeReinitialisationSchema,
   nouveauMotDePasseSchema,
+  REGLE_MOT_DE_PASSE,
 } from "@bookopia/shared";
 import {
   changerMotDePasse,
@@ -21,7 +22,6 @@ import { Champ } from "../composants/Champ";
 import {
   erreurDeFormulaire,
   erreursDeValidation,
-  REGLE_MOT_DE_PASSE,
   type ResultatFormulaire,
   texteDuChamp,
 } from "../session";

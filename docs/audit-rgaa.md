@@ -204,7 +204,7 @@ A accueil · C connexion · L Mes livres · I import · E éditeur · X export �
 | 7.2 | Alternative au script pertinente | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA |
 | 7.3 | Script contrôlable au clavier et à la souris | C | C | C | C | C | C | C | C | C | C | C | C | C | C | C | C |
 | 7.4 | Changement de contexte signalé ou à l'initiative de l'utilisateur | NA | C | C | C | C | C | NA | NA | NA | C | C | C | C | NA | NA | C |
-| 7.5 | Messages de statut restitués | NA | C | NA | C | C | C | NA | NA | NA | C | C | C | C | NA | NA | C |
+| 7.5 | Messages de statut restitués | NA | C | C  | C | C | C | NA | NA | NA | C | C | C | C | NA | NA | C |
 
 ### 8. Éléments obligatoires
 
@@ -263,7 +263,7 @@ A accueil · C connexion · L Mes livres · I import · E éditeur · X export �
 | 11.8 | Items de liste de choix regroupés | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA | NA |
 | 11.9 | Intitulé de bouton pertinent | NA | C | C | C | C | C | NA | NA | NA | C | C | C | C | NA | NA | C |
 | 11.10 | Contrôle de saisie pertinent | NA | C | C | NA | NA | NA | NA | NA | NA | C | C | C | C | NA | NA | C |
-| 11.11 | Suggestions de correction | NA | C | NA | NA | NA | NA | NA | NA | NA | C | C | C | C | NA | NA | C |
+| 11.11 | Suggestions de correction | NA | C | C  | NA | NA | NA | NA | NA | NA | C | C | C | C | NA | NA | C |
 | 11.12 | Données financières, juridiques ou personnelles : modifiables ou confirmées | NA | NA | C | NA | C | NA | NA | NA | NA | NA | NA | C | C | NA | NA | C |
 | 11.13 | Finalité d'un champ déduite (autocomplete) | NA | C | NA | NA | NA | NA | NA | NA | NA | C | C | C | C | NA | NA | C |
 

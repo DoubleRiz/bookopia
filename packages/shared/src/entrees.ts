@@ -64,13 +64,14 @@ const nomAffichageSchema = z
   .min(1, "Indiquez votre nom")
   .max(80, "80 caractères au plus");
 
+// La règle du projet hébergé (password_requirements, BK-119), affichée avant l'envoi et au refus.
+export const REGLE_MOT_DE_PASSE =
+  "8 caractères minimum, dont une minuscule, une majuscule et un chiffre";
+
 // Le minimum est aussi celui de Supabase Auth (minimum_password_length dans supabase/config.toml).
 const nouveauMotDePasse = z
   .string()
-  .min(
-    8,
-    "8 caractères minimum, dont une minuscule, une majuscule et un chiffre",
-  )
+  .min(8, REGLE_MOT_DE_PASSE)
   .max(128, "128 caractères au plus");
 
 export const inscriptionSchema = z.object({

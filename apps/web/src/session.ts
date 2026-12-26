@@ -1,4 +1,5 @@
 import { redirect } from "react-router";
+import { REGLE_MOT_DE_PASSE } from "@bookopia/shared";
 import type { z } from "zod";
 import { ErreurAuthentification } from "./api/authentification";
 import { ErreurNonAuthentifie, ErreurReseau } from "./api/client";
@@ -45,10 +46,6 @@ export type ResultatFormulaire = {
   // Adresse dont la confirmation est attendue : l'écran propose alors de renvoyer l'e-mail.
   emailAConfirmer?: string;
 };
-
-// La règle du projet hébergé (password_requirements, BK-119), affichée avant l'envoi et au refus.
-export const REGLE_MOT_DE_PASSE =
-  "8 caractères minimum, dont une minuscule, une majuscule et un chiffre";
 
 // Codes de Supabase Auth que le Créateur peut corriger. Un email inconnu et un mot de passe faux
 // donnent le même code : le message ne révèle pas si le compte existe.

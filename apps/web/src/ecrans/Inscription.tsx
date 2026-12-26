@@ -8,7 +8,7 @@ import {
   useMatches,
   useNavigation,
 } from "react-router";
-import { inscriptionSchema } from "@bookopia/shared";
+import { inscriptionSchema, REGLE_MOT_DE_PASSE } from "@bookopia/shared";
 import { inscrire } from "../api/authentification";
 import { Bouton } from "../composants/Bouton";
 import { Champ } from "../composants/Champ";
@@ -16,7 +16,6 @@ import {
   adresseDeRetour,
   erreurDeFormulaire,
   erreursDeValidation,
-  REGLE_MOT_DE_PASSE,
   type ResultatFormulaire,
   texteDuChamp,
 } from "../session";
