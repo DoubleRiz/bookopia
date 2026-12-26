@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import {
   cadrageSchema,
   connexionSchema,
@@ -111,6 +112,22 @@ describe("inscriptionSchema", () => {
       email: "alice@exemple.fr",
       motDePasse: "12345678",
       nomAffichage: "Alice",
+    });
+  });
+
+  // Ces messages s'affichent tels quels sous les champs (RGAA 11.11).
+  it("dit quoi corriger, sans jargon, et donne un exemple d'adresse", () => {
+    const refus = inscriptionSchema.safeParse({
+      email: "alice",
+      motDePasse: "court",
+      nomAffichage: "  ",
+    });
+    expect(refus.error && z.flattenError(refus.error).fieldErrors).toEqual({
+      email: ["Adresse e-mail invalide. Exemple : nom@domaine.fr"],
+      motDePasse: [
+        "8 caractères minimum, dont une minuscule, une majuscule et un chiffre",
+      ],
+      nomAffichage: ["Indiquez votre nom"],
     });
   });
 

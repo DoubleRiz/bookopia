@@ -88,6 +88,7 @@
 /* Avertissements : surlignage du cadre dans le dessin, pastille HTML par-dessus.
    Conteneur : la saisie d'un texte se met à l'échelle du dessin en unités cqw. */
 .dessin {
+  display: block;
   position: relative;
   container-type: inline-size;
 }

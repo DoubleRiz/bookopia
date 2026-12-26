@@ -631,9 +631,15 @@ export function DoublePage({
       })
     : [];
 
+  // Sans interaction, le dessin est posé dans un bouton ou une étiquette, où HTML n'admet que du
+  // contenu de phrase : ni <figure> ni <div> (RGAA 8.2).
+  const Figure = interaction ? "figure" : "span";
+  const Dessin = interaction ? "div" : "span";
+  const Legende = interaction ? "figcaption" : "span";
+
   return (
-    <figure className={styles.doublePage}>
-      <div className={styles.dessin}>
+    <Figure className={styles.doublePage}>
+      <Dessin className={styles.dessin}>
         <svg
           ref={svg}
           className={styles.feuille}
@@ -734,11 +740,11 @@ export function DoublePage({
           />
         ))}
         {surcouche}
-      </div>
+      </Dessin>
       {/* Le libellé est déjà le nom du dessin : la légende ne le répète pas aux lecteurs d'écran. */}
-      <figcaption className={styles.libelle} aria-hidden="true">
+      <Legende className={styles.libelle} data-legende="" aria-hidden="true">
         {libelle}
-      </figcaption>
-    </figure>
+      </Legende>
+    </Figure>
   );
 }

@@ -40,18 +40,17 @@ export function DeclarationAccessibilite() {
         <section>
           <h2>Résultats des tests</h2>
           <p>
-            L'audit du 20 novembre 2026, mis à jour le 27 novembre 2026 après
-            deux séries de corrections, montre que 98,3 % des critères
-            applicables du RGAA sont respectés : 57 critères conformes sur 58.
+            L'audit du 20 novembre 2026, mis à jour le 25 décembre 2026 après
+            trois séries de corrections, montre que 98,3 % des critères
+            applicables du RGAA sont respectés : 58 critères conformes sur 59.
             Avant les corrections, le taux était de 83,1 %. Les deux critères
             qui portent sur le PDF exporté relèvent d'une dérogation et ne sont
-            pas comptés : s'ils l'étaient, le taux serait de 95,0 %.
+            pas comptés : s'ils l'étaient, le taux serait de 95,1 %.
           </p>
           <p>
-            Deux critères n'ont pas encore été vérifiés : la compatibilité des
-            composants de l'import, de l'éditeur et de l'export avec un lecteur
-            d'écran, et la validité du code source. Le taux sera mis à jour
-            quand ils le seront.
+            Un critère n'a pas encore été entièrement vérifié : la compatibilité
+            des composants de l'import, de l'éditeur et de l'export avec un
+            lecteur d'écran. Le taux sera mis à jour quand il le sera.
           </p>
         </section>
 
@@ -84,7 +83,7 @@ export function DeclarationAccessibilite() {
           <h2>Établissement de cette déclaration</h2>
           <p>
             Cette déclaration a été établie le 20 novembre 2026 et mise à jour
-            le 27 novembre 2026, à partir d'un audit réalisé par l'éditeur
+            le 25 décembre 2026, à partir d'un audit réalisé par l'éditeur
             lui-même.
           </p>
           <h3>Technologies utilisées</h3>
@@ -98,8 +97,8 @@ export function DeclarationAccessibilite() {
           <h3>Outils</h3>
           <p>
             Relevé automatique de la structure, des noms accessibles et des
-            contrastes avec Playwright, inspecteur du navigateur, captures
-            d'écran.
+            contrastes avec Playwright, validateur HTML du W3C, inspecteur du
+            navigateur, captures d'écran.
           </p>
           <h3>Pages vérifiées</h3>
           <ul>
@@ -114,6 +113,12 @@ export function DeclarationAccessibilite() {
             <li>Mentions légales</li>
             <li>Déclaration d'accessibilité</li>
             <li>Plan du site</li>
+            <li>Inscription</li>
+            <li>Confirmation de l'adresse e-mail</li>
+            <li>Mot de passe oublié</li>
+            <li>Mon compte, avec sa suppression</li>
+            <li>Nos engagements</li>
+            <li>Politique de confidentialité</li>
           </ul>
         </section>
 

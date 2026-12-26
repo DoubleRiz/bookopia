@@ -170,9 +170,7 @@ function ModaleRenommer({
           libelle="Titre du livre"
           name="titre"
           defaultValue={projet.titre}
-          erreurs={
-            fetcher.data?.champs?.titre && ["Le titre ne peut pas être vide"]
-          }
+          erreurs={fetcher.data?.champs?.titre}
           autoFocus
           autoComplete="off"
           onFocus={(evenement) => evenement.currentTarget.select()}

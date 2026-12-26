@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
     "test": "vitest run --passWithNoTests",
-    "e2e": "playwright test"
+    "test:rapide": "vitest run --changed --passWithNoTests",
+    "e2e": "playwright test",
+    "e2e:critique": "playwright test --grep @critique"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
