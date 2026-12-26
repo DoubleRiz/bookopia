@@ -25,4 +25,6 @@ pyftsubset instance.ttf --output-file=nunito-600.ttf --layout-features='*' --no-
   --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
 ```
 
+Chaque glyphe doit avoir une longueur paire : le sous-ensemble de fontkit perd des lettres sinon. `eb-garamond-400-italique.ttf` a été complété d'octets nuls pour cela, sans changer les dessins ; `polices-fichiers.test.ts` le vérifie pour toutes les polices.
+
 Pas de TTF de remplacement : les polices sont intégrées telles quelles au PDF, en sous-ensemble.
