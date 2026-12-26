@@ -144,7 +144,7 @@ test("un export qui échoue le dit et laisse le PDF précédent téléchargeable
   await ouvrirEditeur(page);
   await page.getByRole("link", { name: "Vérifier et exporter" }).click();
   await page.getByRole("button", { name: "Exporter le PDF" }).click();
-  const lien = page.getByRole("link", { name: "Télécharger le PDF" });
+  const lien = page.getByRole("link", { name: "Télécharger : Intérieur" });
   await expect(lien).toBeVisible();
 
   // Le dépôt du nouveau PDF est refusé : l'ancien reste.

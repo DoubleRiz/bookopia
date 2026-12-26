@@ -4,6 +4,8 @@ import { z } from "zod";
 export const STYLES_TEXTE = ["titre", "titre_page", "legende"] as const;
 export type StyleTexte = (typeof STYLES_TEXTE)[number];
 
+export type RoleDoublePage = "couverture" | "interieur" | "quatrieme";
+
 // Coordonnées en millimètres, dans le repère de la double page.
 // Un cadre texte porte un style, copié dans l'emplacement comme sa géométrie ; un cadre photo jamais.
 export const cadreSchema = z

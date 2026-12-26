@@ -4,6 +4,8 @@
 export const LARGEUR_DOUBLE_PAGE_MM = 420;
 export const HAUTEUR_DOUBLE_PAGE_MM = 210;
 export const FOND_PERDU_MM = 3;
+// Abscisse du pli : la page gauche va de 0 au pli, la page droite du pli au bord.
+export const PLI_MM = LARGEUR_DOUBLE_PAGE_MM / 2;
 
 export type Rectangle = {
   x: number;

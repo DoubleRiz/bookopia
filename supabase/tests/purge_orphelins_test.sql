@@ -41,7 +41,9 @@ select pg_temp.fichier('photos',  'aaaaaaaa-0000-4000-8000-000000000001/' || pg_
 select pg_temp.fichier('photos',  'aaaaaaaa-0000-4000-8000-000000000001/' || pg_temp.livre('alice') || '/originaux/' || pg_temp.cle(2) || '.jpg', '48 hours');
 select pg_temp.fichier('photos',  'aaaaaaaa-0000-4000-8000-000000000001/' || pg_temp.livre('alice') || '/originaux/' || pg_temp.cle(3) || '.jpg', '1 hour');
 select pg_temp.fichier('exports', 'aaaaaaaa-0000-4000-8000-000000000001/' || pg_temp.livre('alice') || '/' || pg_temp.cle(11) || '.pdf', '48 hours');
+select pg_temp.fichier('exports', 'aaaaaaaa-0000-4000-8000-000000000001/' || pg_temp.livre('alice') || '/' || pg_temp.cle(11) || '-couverture.pdf', '48 hours');
 select pg_temp.fichier('exports', 'aaaaaaaa-0000-4000-8000-000000000001/' || pg_temp.livre('alice') || '/' || pg_temp.cle(12) || '.pdf', '48 hours');
+select pg_temp.fichier('exports', 'aaaaaaaa-0000-4000-8000-000000000001/' || pg_temp.livre('alice') || '/' || pg_temp.cle(12) || '-couverture.pdf', '48 hours');
 -- D'un livre supprimé : le dossier du livre n'existe plus en base.
 select pg_temp.fichier('photos',  'aaaaaaaa-0000-4000-8000-000000000001/' || gen_random_uuid() || '/originaux/' || pg_temp.cle(5) || '.jpg', '48 hours');
 -- Un fichier dont le nom n'est pas une clé (déposé à la main) n'est référencé par rien : orphelin.
@@ -56,6 +58,7 @@ select set_eq(
   $$ select bucket_id, regexp_replace(chemin, '^.*/', '') from public.lister_fichiers_orphelins() $$,
   $$ values ('photos', '00000000-0000-4000-9000-000000000002.jpg'),
             ('exports', '00000000-0000-4000-9000-000000000012.pdf'),
+            ('exports', '00000000-0000-4000-9000-000000000012-couverture.pdf'),
             ('photos', '00000000-0000-4000-9000-000000000005.jpg'),
             ('photos', 'n-importe-quoi.jpg') $$,
   'Seuls les fichiers anciens et sans ligne sont listés, livre supprimé compris'
@@ -70,7 +73,7 @@ select is_empty(
   $$ select 1 from public.lister_fichiers_orphelins()
      where regexp_replace(chemin, '^.*/', '') in (
        '00000000-0000-4000-9000-000000000001.jpg', '00000000-0000-4000-9000-000000000001.webp',
-       '00000000-0000-4000-9000-000000000011.pdf') $$,
+       '00000000-0000-4000-9000-000000000011.pdf', '00000000-0000-4000-9000-000000000011-couverture.pdf') $$,
   'Un fichier encore référencé, original, vignette ou PDF, n''est jamais listé'
 );
 

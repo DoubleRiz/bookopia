@@ -57,7 +57,7 @@ test("le Créateur met son texte en forme, et le PDF suit", async ({ page }) => 
   // Le PDF intègre Great Vibes pour ce passage.
   await page.getByRole("link", { name: "Vérifier et exporter" }).click();
   await page.getByRole("button", { name: "Exporter le PDF" }).click();
-  const lien = page.getByRole("link", { name: "Télécharger le PDF" });
+  const lien = page.getByRole("link", { name: "Télécharger : Intérieur" });
   await expect(lien).toBeVisible();
   const reponse = await page.request.get(
     (await lien.getAttribute("href")) ?? "",

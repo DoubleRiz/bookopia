@@ -62,7 +62,7 @@ test("le Créateur écrit ses légendes et change le thème du livre", async ({
   // Le PDF intègre les polices du thème : EB Garamond pour le titre et les légendes.
   await page.getByRole("link", { name: "Vérifier et exporter" }).click();
   await page.getByRole("button", { name: "Exporter le PDF" }).click();
-  const lien = page.getByRole("link", { name: "Télécharger le PDF" });
+  const lien = page.getByRole("link", { name: "Télécharger : Intérieur" });
   await expect(lien).toBeVisible();
   const reponse = await page.request.get(
     (await lien.getAttribute("href")) ?? "",

@@ -1,11 +1,10 @@
 import { rendre } from "@bookopia/shared/rendu-pdf";
 import {
-  cheminPdf,
-  deposerPdf,
+  deposerPdfs,
   enregistrerExport,
   lireExport,
   lireLivreARendre,
-  supprimerPdf,
+  supprimerPdfs,
   telechargerOriginal,
 } from "../api/exports";
 import { octetsDePolice } from "../polices";
@@ -17,8 +16,6 @@ export function dependancesExport(projet: {
   id: string;
   utilisateur_id: string;
 }): DependancesExport {
-  const chemin = (cle: string) =>
-    cheminPdf(projet.utilisateur_id, projet.id, cle);
   return {
     lireCleExport: async () =>
       (await lireExport(projet.id))?.cle_stockage ?? null,
@@ -38,8 +35,10 @@ export function dependancesExport(projet: {
       ),
     rendre,
     nouvelleCle: () => crypto.randomUUID(),
-    deposerPdf: (cle, pdf) => deposerPdf(chemin(cle), pdf),
+    deposerPdfs: (cle, pdfs) =>
+      deposerPdfs(projet.utilisateur_id, projet.id, cle, pdfs),
     enregistrerExport: (cle) => enregistrerExport(projet.id, cle),
-    supprimerPdf: (cle) => supprimerPdf(chemin(cle)),
+    supprimerPdfs: (cle) =>
+      supprimerPdfs(projet.utilisateur_id, projet.id, cle),
   };
 }

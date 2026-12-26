@@ -1,16 +1,17 @@
-import type { LivreARendre } from "@bookopia/shared";
+import type { LivreARendre, PdfsDuLivre } from "@bookopia/shared";
 
 export type DependancesExport = {
-  // Clé du PDF actuel du livre, null s'il n'a jamais été exporté.
+  // Clé des PDF actuels du livre, null s'il n'a jamais été exporté.
   lireCleExport: () => Promise<string | null>;
   charger: (
     onAvancement: (faits: number, total: number) => void,
   ) => Promise<LivreARendre>;
-  rendre: (livre: LivreARendre) => Promise<Uint8Array>;
+  rendre: (livre: LivreARendre) => Promise<PdfsDuLivre>;
   nouvelleCle: () => string;
-  deposerPdf: (cle: string, pdf: Uint8Array) => Promise<void>;
+  // Une clé pour les deux fichiers, intérieur et couverture.
+  deposerPdfs: (cle: string, pdfs: PdfsDuLivre) => Promise<void>;
   enregistrerExport: (cle: string) => Promise<void>;
-  supprimerPdf: (cle: string) => Promise<void>;
+  supprimerPdfs: (cle: string) => Promise<void>;
 };
 
 export type Etape =
@@ -18,9 +19,9 @@ export type Etape =
   | { nom: "composition" }
   | { nom: "enregistrement" };
 
-// L'export réussit en entier ou n'écrit rien. Le fichier d'abord, la ligne ensuite :
-// la ligne export désigne toujours un fichier qui existe, et l'ancien PDF reste disponible
-// jusqu'à ce que le nouveau soit enregistré. Renvoie la clé du nouveau PDF.
+// L'export réussit en entier ou n'écrit rien. Les fichiers d'abord, la ligne ensuite :
+// la ligne export désigne toujours des fichiers qui existent, et les anciens PDF restent
+// disponibles jusqu'à ce que les nouveaux soient enregistrés. Renvoie la clé des nouveaux PDF.
 export async function exporter(
   dependances: DependancesExport,
   { onEtape }: { onEtape?: (etape: Etape) => void } = {},
@@ -31,22 +32,22 @@ export async function exporter(
   );
 
   onEtape?.({ nom: "composition" });
-  const pdf = await dependances.rendre(livre);
+  const pdfs = await dependances.rendre(livre);
 
   onEtape?.({ nom: "enregistrement" });
-  // Clé neuve à chaque export : rien n'est jamais écrasé, l'ancien fichier sert jusqu'au bout.
+  // Clé neuve à chaque export : rien n'est jamais écrasé, les anciens fichiers servent jusqu'au bout.
   const cle = dependances.nouvelleCle();
-  await dependances.deposerPdf(cle, pdf);
   try {
+    await dependances.deposerPdfs(cle, pdfs);
     await dependances.enregistrerExport(cle);
   } catch (erreur) {
-    await dependances.supprimerPdf(cle).catch(() => undefined);
+    await dependances.supprimerPdfs(cle).catch(() => undefined);
     throw erreur;
   }
 
   if (ancienne) {
     // Un échec laisse un fichier orphelin, ce que l'architecture accepte.
-    await dependances.supprimerPdf(ancienne).catch(() => undefined);
+    await dependances.supprimerPdfs(ancienne).catch(() => undefined);
   }
   return cle;
 }

@@ -23,16 +23,19 @@ function dependances(
     },
     rendre: async () => {
       journal.push("rendre");
-      return new Uint8Array([1]);
+      return {
+        interieur: new Uint8Array([1]),
+        couverture: new Uint8Array([2]),
+      };
     },
     nouvelleCle: () => "nouvelle",
-    deposerPdf: async (cle) => {
+    deposerPdfs: async (cle) => {
       journal.push(`deposer ${cle}`);
     },
     enregistrerExport: async (cle) => {
       journal.push(`enregistrer ${cle}`);
     },
-    supprimerPdf: async (cle) => {
+    supprimerPdfs: async (cle) => {
       journal.push(`supprimer ${cle}`);
     },
     ...surcharge,
@@ -83,6 +86,16 @@ describe("exporter", () => {
     expect(dep.journal).not.toContain("supprimer ancienne");
   });
 
+  it("retire ce qui a été déposé si un des deux dépôts échoue, et garde l'ancien", async () => {
+    const dep = dependances({
+      deposerPdfs: async () => {
+        throw new Error("stockage");
+      },
+    });
+    await expect(exporter(dep)).rejects.toThrow("stockage");
+    expect(dep.journal).toEqual(["charger", "rendre", "supprimer nouvelle"]);
+  });
+
   it("n'écrit rien si le rendu échoue", async () => {
     const dep = dependances({
       rendre: async () => {
@@ -95,7 +108,7 @@ describe("exporter", () => {
 
   it("réussit même si l'ancien PDF ne peut pas être supprimé", async () => {
     const dep = dependances({
-      supprimerPdf: async () => {
+      supprimerPdfs: async () => {
         throw new Error("stockage");
       },
     });

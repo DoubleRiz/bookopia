@@ -60,6 +60,7 @@ function livre(...doublesPages: (PhotoPosee | null)[][]): LivreLu {
   return {
     theme: THEME,
     doubles_pages: doublesPages.map((photos) => ({
+      role: "interieur",
       emplacements: photos.map(emplacement),
     })),
   };
@@ -150,7 +151,10 @@ describe("charger", () => {
 
   it("passe le thème, les textes et les polices au rendu", async () => {
     const lu = livre();
-    lu.doubles_pages.push({ emplacements: [texte("legende", "Lisbonne")] });
+    lu.doubles_pages.push({
+      role: "couverture",
+      emplacements: [texte("legende", "Lisbonne")],
+    });
     const rendu = await charger(
       lu,
       sources(async () => new Uint8Array()),
@@ -169,7 +173,10 @@ describe("policesUtiles", () => {
     theme: Theme,
     ...textes: ReturnType<typeof texte>[]
   ): ClePolice[] =>
-    policesUtiles({ theme, doubles_pages: [{ emplacements: textes }] });
+    policesUtiles({
+      theme,
+      doubles_pages: [{ role: "couverture", emplacements: textes }],
+    });
 
   it("ne demande que les polices des textes écrits", () => {
     expect(
@@ -178,6 +185,23 @@ describe("policesUtiles", () => {
     expect(avecTextes(THEME, texte("titre_page", "Été"))).toEqual([
       "nunito-800",
     ]);
+  });
+
+  it("demande la police de légende pour les numéros de page, s'il y en a", () => {
+    expect(policesUtiles(livre([null]))).toEqual(["caveat-600"]);
+    const pleine = {
+      ...emplacement(null),
+      x: 0,
+      y: 0,
+      largeur: 420,
+      hauteur: 210,
+    };
+    expect(
+      policesUtiles({
+        theme: THEME,
+        doubles_pages: [{ role: "interieur", emplacements: [pleine] }],
+      }),
+    ).toEqual([]);
   });
 
   it("ignore les textes que le thème masque", () => {

@@ -7,10 +7,15 @@ import {
   PDFRawStream,
 } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { type DefinitionGabarit, definitionGabaritSchema } from "./gabarit";
+import {
+  type DefinitionGabarit,
+  definitionGabaritSchema,
+  type RoleDoublePage,
+} from "./gabarit";
 import { FICHIERS_POLICES, type ClePolice } from "./polices";
 import { documentDepuisTexte } from "./texte-riche";
 import { octetsDePolice } from "./polices-de-test";
+import { numerosDePage } from "./numeros-page";
 import { type LivreARendre, rendre } from "./rendu-pdf";
 import { type Theme, themeSchema } from "./typographie";
 
@@ -50,12 +55,17 @@ const JPEG = new Uint8Array([
   0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, 0xff, 0xd9,
 ]);
 
-function livreDe(gabarit: DefinitionGabarit, theme: Theme): LivreARendre {
+function livreDe(
+  gabarit: DefinitionGabarit,
+  role: RoleDoublePage,
+  theme: Theme,
+): LivreARendre {
   return {
     theme,
     polices: POLICES,
     doubles_pages: [
       {
+        role,
         emplacements: gabarit.map((cadre) => ({
           x: cadre.x,
           y: cadre.y,
@@ -82,11 +92,12 @@ function livreDe(gabarit: DefinitionGabarit, theme: Theme): LivreARendre {
 
 async function compterLignesDeTexte(pdf: Uint8Array): Promise<number> {
   const document = await PDFDocument.load(pdf);
-  const [page] = document.getPages();
-  const contenus = page?.node.get(PDFName.of("Contents"));
-  const references =
-    contenus instanceof PDFArray ? contenus.asArray() : [contenus];
-  return references
+  return document
+    .getPages()
+    .flatMap((page) => {
+      const contenus = page.node.get(PDFName.of("Contents"));
+      return contenus instanceof PDFArray ? contenus.asArray() : [contenus];
+    })
     .map((reference) => document.context.lookup(reference))
     .filter((flux): flux is PDFRawStream => flux instanceof PDFRawStream)
     .map((flux) =>
@@ -111,11 +122,17 @@ describe("le catalogue du seed", () => {
 
   describe.each(themes)("rendu avec le thème $nom", ({ theme }) => {
     it.each(gabarits.map((definition, i) => ({ definition, i })))(
-      "rend le gabarit $i sans erreur, une page, du texte sauf s'il est masqué",
-      async ({ definition }) => {
-        const pdf = await rendre(livreDe(definition, theme));
+      "rend le gabarit $i sans erreur, du texte sauf s'il est masqué",
+      async ({ definition, i }) => {
+        // Les deux derniers sont la couverture et la quatrième : une page à plat.
+        const role =
+          i === 16 ? "couverture" : i === 17 ? "quatrieme" : "interieur";
+        const pdfs = await rendre(livreDe(definition, role, theme));
+        const pdf = role === "interieur" ? pdfs.interieur : pdfs.couverture;
         const document = await PDFDocument.load(pdf);
-        expect(document.getPageCount()).toBe(1);
+        expect(document.getPageCount()).toBe(role === "interieur" ? 4 : 1);
+        const numeros =
+          role === "interieur" ? numerosDePage(1, definition).length : 0;
 
         const visibles = definition.filter(
           (cadre) =>
@@ -123,7 +140,7 @@ describe("le catalogue du seed", () => {
             cadre.style &&
             !theme.typographie.styles_masques.includes(cadre.style),
         ).length;
-        const lignes = await compterLignesDeTexte(pdf);
+        const lignes = (await compterLignesDeTexte(pdf)) - numeros;
         if (visibles === 0) expect(lignes).toBe(0);
         else expect(lignes).toBeGreaterThanOrEqual(visibles);
       },

@@ -52,27 +52,40 @@ test("le Créateur importe, compose, soigne sa couverture et exporte son livre",
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Exporter le PDF" }).click();
   await expect(page.getByText("PDF à jour.")).toBeVisible();
-  const lien = page.getByRole("link", { name: "Télécharger le PDF" });
-  const reponse = await page.request.get(
-    (await lien.getAttribute("href")) ?? "",
-  );
-  expect(reponse.ok()).toBe(true);
-  const document = await PDFDocument.load(await reponse.body());
+  const telecharger = async (nom: string) => {
+    const lien = page.getByRole("link", { name: `Télécharger : ${nom}` });
+    const reponse = await page.request.get(
+      (await lien.getAttribute("href")) ?? "",
+    );
+    expect(reponse.ok()).toBe(true);
+    return PDFDocument.load(await reponse.body());
+  };
+  const objetsDe = (document: PDFDocument) =>
+    document.context.enumerateIndirectObjects().map(([, objet]) => objet);
 
-  // Une page par double page : couverture, 4e et trois intérieures. Une photo posée deux fois
-  // n'est embarquée qu'une fois : les trois photos font trois images. Le titre de la couverture
-  // est le seul texte du livre : une seule police embarquée.
-  expect(document.getPageCount()).toBe(5);
-  const objets = document.context
-    .enumerateIndirectObjects()
-    .map(([, objet]) => objet);
+  // L'intérieur : trois intérieures en pages simples, entre deux pages blanches.
+  // Les trois photos font trois images, même celle qui traverse un pli.
+  const interieur = await telecharger("Intérieur");
+  expect(interieur.getPageCount()).toBe(8);
+  expect(
+    objetsDe(interieur).filter(
+      (objet) =>
+        objet instanceof PDFRawStream &&
+        objet.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"),
+    ),
+  ).toHaveLength(3);
+
+  // La couverture à plat : sa photo, et son titre pour seul texte, donc une seule police.
+  const couvertureAPlat = await telecharger("Couverture");
+  expect(couvertureAPlat.getPageCount()).toBe(1);
+  const objets = objetsDe(couvertureAPlat);
   expect(
     objets.filter(
       (objet) =>
         objet instanceof PDFRawStream &&
         objet.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"),
     ),
-  ).toHaveLength(3);
+  ).toHaveLength(1);
   expect(
     objets.filter(
       (objet): objet is PDFDict =>

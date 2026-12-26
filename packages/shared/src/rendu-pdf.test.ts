@@ -13,9 +13,13 @@ import { octetsDePolice } from "./polices-de-test";
 import {
   type EmplacementARendre,
   type LivreARendre,
-  rendre,
+  rendre as rendreLivre,
 } from "./rendu-pdf";
 import type { Theme } from "./typographie";
+
+// La plupart des tests regardent l'intérieur.
+const rendre = async (livre: LivreARendre) =>
+  (await rendreLivre(livre)).interieur;
 
 // En-tête JPEG minimal : pdf-lib n'en lit que les dimensions, sans décoder l'image.
 // Pas de fichier binaire dans le dépôt, et un octet de remplissage par photo pour les distinguer.
@@ -54,6 +58,11 @@ function jpeg(largeur: number, hauteur: number, marque: number): Uint8Array {
 
 const MM = 72 / 25.4;
 
+const POLICES = {
+  "eb-garamond-500": octetsDePolice("eb-garamond-500"),
+  "eb-garamond-400-italique": octetsDePolice("eb-garamond-400-italique"),
+};
+
 const photo = (marque: number) => ({
   octets: jpeg(3000, 2000, marque),
   largeur_px: 3000,
@@ -89,9 +98,10 @@ const CLASSIQUE: Theme = {
 function livreDeTroisPhotos(): LivreARendre {
   return {
     theme: CLASSIQUE,
-    polices: {},
+    polices: POLICES,
     doubles_pages: [
       {
+        role: "interieur",
         emplacements: [
           {
             x: 12,
@@ -152,21 +162,108 @@ async function imagesDu(pdf: Uint8Array): Promise<Uint8Array[]> {
     .map((flux) => flux.contents);
 }
 
+// Les opérateurs de chaque page, décompressés : Tj dessine une ligne de texte, S un trait,
+// Do une image.
+async function operateursParPage(pdf: Uint8Array): Promise<string[]> {
+  const document = await PDFDocument.load(pdf);
+  return document.getPages().map((page) => {
+    const contenus = page.node.get(PDFName.of("Contents"));
+    const references =
+      contenus instanceof PDFArray ? contenus.asArray() : [contenus];
+    return references
+      .map((reference) => document.context.lookup(reference))
+      .filter((flux): flux is PDFRawStream => flux instanceof PDFRawStream)
+      .map((flux) =>
+        new TextDecoder("latin1").decode(decodePDFRawStream(flux).decode()),
+      )
+      .join("\n");
+  });
+}
+
+const operateursDe = async (pdf: Uint8Array) =>
+  (await operateursParPage(pdf)).join("\n");
+
+const compter = (operateurs: string, operateur: string) =>
+  operateurs
+    .split("\n")
+    .filter((ligne) => ligne === operateur || ligne.endsWith(` ${operateur}`))
+    .length;
+
+const parPage = async (pdf: Uint8Array, operateur: string) =>
+  (await operateursParPage(pdf)).map((page) => compter(page, operateur));
+
+const pleine = (x: number, largeur: number): EmplacementARendre => ({
+  x,
+  y: 0,
+  largeur,
+  hauteur: 210,
+  nature: "photo",
+  photo: photo(9),
+  ...centre,
+  ...sansTexte,
+});
+
 describe("rendre", () => {
-  it("produit une page par double page", async () => {
+  it("donne deux pages par intérieure, entre deux pages blanches", async () => {
     const livre = livreDeTroisPhotos();
-    livre.doubles_pages.push({ emplacements: [] });
-    const document = await PDFDocument.load(await rendre(livre));
-    expect(document.getPageCount()).toBe(2);
+    livre.doubles_pages.push({ role: "interieur", emplacements: [] });
+    // Trio : une photo à gauche, deux à droite. La double page suivante est vide.
+    expect(await parPage(await rendre(livre), "Do")).toEqual([
+      0, 1, 2, 0, 0, 0,
+    ]);
   });
 
-  it("pose les trois boîtes d'impression, en millimètres", async () => {
+  it("pose le format fini d'une page et le fond perdu, en millimètres", async () => {
     const document = await PDFDocument.load(await rendre(livreDeTroisPhotos()));
-    const [page] = document.getPages();
-    if (!page) throw new Error("Aucune page");
-    expect(boite(page, "Media")).toEqual([0, 0, 436, 226]);
-    expect(boite(page, "Bleed")).toEqual([5, 5, 426, 216]);
-    expect(boite(page, "Trim")).toEqual([8, 8, 420, 210]);
+    for (const page of document.getPages()) {
+      expect(boite(page, "Media")).toEqual([0, 0, 216, 216]);
+      expect(boite(page, "Bleed")).toEqual([0, 0, 216, 216]);
+      expect(boite(page, "Trim")).toEqual([3, 3, 210, 210]);
+    }
+  });
+
+  it("dessine sur ses deux pages une photo qui traverse le pli, intégrée une fois", async () => {
+    const livre = livreDeTroisPhotos();
+    livre.doubles_pages = [
+      { role: "interieur", emplacements: [pleine(0, 420)] },
+    ];
+    const pdf = await rendre(livre);
+    expect(await parPage(pdf, "Do")).toEqual([0, 1, 1, 0]);
+    expect(await imagesDu(pdf)).toHaveLength(1);
+  });
+
+  it("numérote les pages, sauf sous une photo et sur les pages blanches", async () => {
+    const livre = livreDeTroisPhotos();
+    livre.doubles_pages.push({
+      role: "interieur",
+      emplacements: [pleine(0, 200)],
+    });
+    expect(await parPage(await rendre(livre), "Tj")).toEqual([
+      0, 1, 1, 0, 1, 0,
+    ]);
+  });
+
+  it("met la 4e à gauche et la première à droite de la couverture à plat", async () => {
+    const livre = livreDeTroisPhotos();
+    livre.doubles_pages.unshift({
+      role: "couverture",
+      // La seconde est sur la moitié non imprimée.
+      emplacements: [pleine(210, 210), pleine(0, 200)],
+    });
+    livre.doubles_pages.push({
+      role: "quatrieme",
+      emplacements: [pleine(0, 210)],
+    });
+    const { interieur, couverture } = await rendreLivre(livre);
+    const document = await PDFDocument.load(couverture);
+    expect(document.getPageCount()).toBe(1);
+    const page = document.getPage(0);
+    expect(boite(page, "Media")).toEqual([0, 0, 426, 216]);
+    expect(boite(page, "Trim")).toEqual([3, 3, 420, 210]);
+    expect(await parPage(couverture, "Do")).toEqual([2]);
+    expect(await parPage(couverture, "Tj")).toEqual([0]);
+    // L'intérieur ne contient que ses propres pages.
+    expect(await parPage(interieur, "Do")).toEqual([0, 1, 2, 0]);
   });
 
   it("intègre chaque JPEG tel quel, sans le réencoder", async () => {
@@ -191,9 +288,10 @@ describe("rendre", () => {
   it("rend un emplacement photo vide et ne dessine pas un emplacement texte vide", async () => {
     const livre: LivreARendre = {
       theme: CLASSIQUE,
-      polices: {},
+      polices: POLICES,
       doubles_pages: [
         {
+          role: "interieur",
           emplacements: [
             {
               x: 0,
@@ -220,15 +318,22 @@ describe("rendre", () => {
       ],
     };
     const document = await PDFDocument.load(await rendre(livre));
-    expect(document.getPageCount()).toBe(1);
+    expect(document.getPageCount()).toBe(4);
     expect(await imagesDu(await rendre(livre))).toHaveLength(0);
   });
 });
 
 describe("rendre, les textes", () => {
-  const POLICES = {
-    "eb-garamond-500": octetsDePolice("eb-garamond-500"),
-    "eb-garamond-400-italique": octetsDePolice("eb-garamond-400-italique"),
+  // Un cadre photo vide au bas des deux pages : aucun numéro ne se mêle aux textes comptés.
+  const SANS_NUMERO: EmplacementARendre = {
+    x: 0,
+    y: 199,
+    largeur: 420,
+    hauteur: 11,
+    nature: "photo",
+    photo: null,
+    ...centre,
+    ...sansTexte,
   };
 
   // Gabarit 08 : une photo vide, un titre, une légende.
@@ -257,37 +362,16 @@ describe("rendre, les textes", () => {
       polices: POLICES,
       doubles_pages: [
         {
+          role: "interieur",
           emplacements: [
             texte(15, "titre", titre),
             texte(225, "legende", legende),
+            SANS_NUMERO,
           ],
         },
       ],
     };
   }
-
-  // Les opérateurs de la page, décompressés : Tj dessine une ligne de texte, S un trait.
-  async function operateursDe(pdf: Uint8Array): Promise<string> {
-    const document = await PDFDocument.load(pdf);
-    const [page] = document.getPages();
-    if (!page) throw new Error("Aucune page");
-    const contenus = page.node.get(PDFName.of("Contents"));
-    const references =
-      contenus instanceof PDFArray ? contenus.asArray() : [contenus];
-    return references
-      .map((reference) => document.context.lookup(reference))
-      .filter((flux): flux is PDFRawStream => flux instanceof PDFRawStream)
-      .map((flux) =>
-        new TextDecoder("latin1").decode(decodePDFRawStream(flux).decode()),
-      )
-      .join("\n");
-  }
-
-  const compter = (operateurs: string, operateur: string) =>
-    operateurs
-      .split("\n")
-      .filter((ligne) => ligne === operateur || ligne.endsWith(` ${operateur}`))
-      .length;
 
   async function policesDu(pdf: Uint8Array): Promise<number> {
     const document = await PDFDocument.load(pdf);
