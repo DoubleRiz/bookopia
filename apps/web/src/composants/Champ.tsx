@@ -34,8 +34,9 @@ export function Champ({ libelle, erreurs, aide, ...props }: Props) {
           {aide}
         </span>
       )}
+      {/* role="alert" : l'erreur arrive après l'envoi, sans que le focus aille au champ (RGAA 7.5). */}
       {enErreur && (
-        <span id={idErreur} className={styles.erreur}>
+        <span id={idErreur} className={styles.erreur} role="alert">
           {erreurs.join(" ")}
         </span>
       )}

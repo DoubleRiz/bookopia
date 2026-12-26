@@ -60,7 +60,9 @@ const ERREURS_AUTHENTIFICATION: Record<string, ResultatFormulaire> = {
   email_exists: {
     champs: { email: ["Un compte existe déjà avec cette adresse e-mail"] },
   },
-  email_address_invalid: { champs: { email: ["Adresse e-mail invalide"] } },
+  email_address_invalid: {
+    champs: { email: ["Adresse e-mail invalide. Exemple : nom@domaine.fr"] },
+  },
   // Le message donne la règle du projet hébergé (password_requirements, BK-119), que le front ne
   // vérifie pas : le local en est dispensé pour les comptes des e2e. La protection contre les mots
   // de passe divulgués n'est pas activée (spec du 2026-11-20) : seules la longueur et la composition
