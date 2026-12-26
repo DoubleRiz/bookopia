@@ -76,6 +76,21 @@ test("10.11 : le bouton du gabarit ne recouvre pas l'aide", async ({
   }
 });
 
+// Le groupe ne doit pas annoncer une sélection qui n'existe pas.
+test("7.1 : la barre s'annonce « Cadre sélectionné » seulement après une sélection", async ({
+  page,
+}) => {
+  await creerLivreRaconte(page);
+  await appliquerGabarit(page, "Trio et légendes");
+  const barre = page.getByRole("group", { name: "Cadre sélectionné" });
+
+  await expect(page.getByText("Glissez une photo de la réserve")).toBeVisible();
+  await expect(barre).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Cadre 1,/ }).click();
+  await expect(barre.getByRole("button", { name: "Recadrer" })).toBeVisible();
+});
+
 // 12.1 : Mes livres offre un deuxième système de navigation, le plan du site.
 test("12.1 : Mes livres mène au plan du site", async ({ page }) => {
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@bookopia.test`;

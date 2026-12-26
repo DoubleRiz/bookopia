@@ -726,8 +726,10 @@ export function Editeur({
               ) : (
                 <div
                   className={styles.barreOutils}
-                  role="group"
-                  aria-label="Cadre sélectionné"
+                  // Sans sélection, la barre ne porte que l'aide : l'annoncer comme
+                  // « Cadre sélectionné » serait faux.
+                  role={selection ? "group" : undefined}
+                  aria-label={selection ? "Cadre sélectionné" : undefined}
                 >
                   {selection ? (
                     <>
