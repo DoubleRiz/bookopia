@@ -39,7 +39,9 @@ describe("DeclarationAccessibilite", () => {
   });
 
   it("dit ce qui n'a pas encore été vérifié", () => {
-    expect(page).toContain("Deux critères n&#x27;ont pas encore été vérifiés");
+    expect(page).toContain(
+      "Un critère n&#x27;a pas encore été entièrement vérifié",
+    );
     expect(page).toContain("lecteur d&#x27;écran");
   });
 
